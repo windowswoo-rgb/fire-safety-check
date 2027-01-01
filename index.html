@@ -223,6 +223,14 @@
       align-items: center;
       font-size: 13px;
     }
+    .baseline-box {
+      border: 1px solid #99f6e4;
+      background: #f0fdfa;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 6px;
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -264,7 +272,6 @@
       background: #f8fbff;
       border-radius: 12px;
       padding: 16px;
-      display: none;
       gap: 10px;
     }
     .evidence-viewer.open { display: grid; }
@@ -387,7 +394,7 @@
 
     <section class="card">
       <p style="margin: 0 0 12px; color: var(--muted); font-size: 13px;">
-        '전문 보기' 단추나 카드를 누르면 연혁 상세, 법제처 링크, 구간 증빙 뷰어 및 PDF 저장(인쇄)이 열립니다.
+        '전문 보기' 단추나 카드를 누르면 허가일 당시 적용 기준, 연혁 상세, 구간 증빙 뷰어 및 PDF 저장(인쇄)이 열립니다.
       </p>
 
       <div class="stats">
@@ -506,290 +513,4 @@
         era_label: '화재안전기준(NFSC) 구간 (2004-05-30 ~ 2022-11-30)',
         from_date: '2004-05-30',
         to_date: '2022-11-30',
-        pdf_url: 'https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=%ED%99%94%EC%9E%AC%EC%95%88%EC%A0%84%EA%B8%B0%EC%A4%80',
-        note: 'NFSC 구간 법령·연혁 조회 연결',
-        facilities: ['스프링클러설비', '자동화재탐지설비', '무선통신보조설비']
-      },
-      {
-        id: 'nftc-era',
-        era_label: 'NFPC/NFTC 및 시행령 별표 구간 (2022-12-01~)',
-        from_date: '2022-12-01',
-        to_date: '2099-12-31',
-        pdf_url: 'https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=%ED%99%94%EC%9E%AC%EC%95%88%EC%A0%84%EC%84%B1%EB%8A%A5%EA%B8%B0%EC%A4%80',
-        note: '분법 이후 현행 기준·별표 조회 연결',
-        facilities: ['물분무등소화설비', '연결살수설비', '유도등 및 유도표지']
-      }
-    ];
-
-    const state = {
-      permitDate: '2004-05-01',
-      buildingName: '1행정동',
-      usage: '업무시설 (1800㎡)',
-      filter: 'all',
-      bundles: FALLBACK_BUNDLES,
-      bundleSource: '기본 폴백 메타데이터',
-      bundleGeneratedAt: '-',
-      activeItem: null,
-      evidenceOpen: false
-    };
-
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#39;');
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
-    }
-
-    async function loadHistoryBundles() {
-      try {
-        const res = await fetch('./data/history-bundle.json', { cache: 'no-store' });
-        if (!res.ok) return;
-        const json = await res.json();
-        if (Array.isArray(json.bundles) && json.bundles.length) {
-          state.bundles = json.bundles;
-          state.bundleSource = json.source || '국가법령정보센터(DRF)';
-          state.bundleGeneratedAt = json.generated_at || '-';
-          renderBundleBanner();
-          if (document.getElementById('historyModal').classList.contains('open')) {
-            openHistoryModal(state.activeItem?.id || HISTORY_ITEMS[0].id, state.evidenceOpen);
-          }
-        }
-      } catch {
-        // 오프라인 또는 미배치 시 폴백 유지
-      }
-    }
-
-    function pickBundleByPermitDate(permitDate) {
-      const d = permitDate || '2099-12-31';
-      return (
-        state.bundles.find((b) => d >= b.from_date && d <= b.to_date) ||
-        state.bundles[state.bundles.length - 1]
-      );
-    }
-
-    function renderBundleBanner() {
-      const bundle = pickBundleByPermitDate(state.permitDate);
-      document.getElementById('bundleEraLabel').textContent = bundle.era_label;
-      document.getElementById('bundleNote').textContent = `${bundle.note || ''} · 출처: ${state.bundleSource}`;
-    }
-
-    function isRetrospective(itemDate, permitDate) {
-      return Boolean(permitDate && itemDate > permitDate);
-    }
-
-    function renderHeaderChips() {
-      document.getElementById('chipBuilding').textContent = state.buildingName || '대상물';
-      document.getElementById('chipPermitDate').textContent = `허가일: ${state.permitDate || '-'}`;
-      document.getElementById('chipUsage').textContent = state.usage;
-    }
-
-    function renderStats() {
-      let applied = 0;
-      let retro = 0;
-      for (const item of HISTORY_ITEMS) {
-        if (isRetrospective(item.date, state.permitDate)) retro += 1;
-        else applied += 1;
-      }
-      document.getElementById('countApplied').textContent = `${applied}건`;
-      document.getElementById('countRetro').textContent = `${retro}건`;
-    }
-
-    function renderHistoryList() {
-      const listEl = document.getElementById('historyList');
-      const filtered = HISTORY_ITEMS.filter((item) => {
-        const retro = isRetrospective(item.date, state.permitDate);
-        if (state.filter === 'applied') return !retro;
-        if (state.filter === 'retro') return retro;
-        if (state.filter === 'all') return true;
-        return item.category === state.filter;
-      });
-
-      listEl.innerHTML = filtered.map((item) => {
-        const retro = isRetrospective(item.date, state.permitDate);
-        return `
-          <article class="item" data-id="${escapeHtml(item.id)}">
-            <div>
-              <div class="item-meta">
-                <strong>${escapeHtml(item.date.replaceAll('-', '.'))}</strong>
-                <span class="tag">${escapeHtml(item.category)}</span>
-                <span class="${retro ? 'badge-retro' : 'badge-applied'}">
-                  ${retro ? '이후 개정 (소급확인)' : '허가 시 적용'}
-                </span>
-              </div>
-              <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">${escapeHtml(item.title)}</div>
-              <div style="color: var(--muted); font-size: 14px;">${escapeHtml(item.summary)}</div>
-            </div>
-            <button type="button" class="btn btn-detail" data-open-id="${escapeHtml(item.id)}">전문 보기</button>
-          </article>
-        `;
-      }).join('');
-
-      listEl.querySelectorAll('[data-open-id]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openHistoryModal(btn.dataset.openId, false);
-        });
-      });
-    }
-
-    function buildEvidenceViewerHtml(item, bundle, retro) {
-      const facilities = Array.isArray(bundle.facilities) && bundle.facilities.length
-        ? bundle.facilities.map((f) => `<span class="tag">${escapeHtml(f)}</span>`).join('')
-        : '<span class="tag">별표·기준 대조 필요</span>';
-
-      return `
-        <section class="evidence-viewer ${state.evidenceOpen ? 'open' : ''}" id="evidenceViewer">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong style="font-size:15px;">구간 증빙 시트 (PDF 저장용)</strong>
-            <span class="chip">${escapeHtml(bundle.id.toUpperCase())}</span>
-          </div>
-          <div class="evidence-grid">
-            <div class="evidence-cell"><strong>대상물</strong><br/>${escapeHtml(state.buildingName)} (${escapeHtml(state.usage)})</div>
-            <div class="evidence-cell"><strong>건축허가일</strong><br/>${escapeHtml(state.permitDate)}</div>
-            <div class="evidence-cell"><strong>적용 구간</strong><br/>${escapeHtml(bundle.era_label)} (${escapeHtml(bundle.from_date)} ~ ${escapeHtml(bundle.to_date)})</div>
-            <div class="evidence-cell"><strong>소급 판정</strong><br/>${retro ? '허가일 이후 개정 · 소급확인 필요' : '허가 시 적용 기준'}</div>
-            <div class="evidence-cell"><strong>DRF 출처</strong><br/>${escapeHtml(state.bundleSource)}</div>
-            <div class="evidence-cell"><strong>번들 기준일</strong><br/>${escapeHtml(state.bundleGeneratedAt)}</div>
-          </div>
-          <div>
-            <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px;">구간 주요 설비</div>
-            <div class="facility-list">${facilities}</div>
-          </div>
-          <div style="font-size:13px; color:var(--muted);">
-            <strong>검토 메모:</strong> ${escapeHtml(item.detail)}<br/>
-            <strong>구간 메모:</strong> ${escapeHtml(bundle.note || '-')}
-          </div>
-        </section>
-      `;
-    }
-
-    function openHistoryModal(itemId, openEvidence = false) {
-      const item = HISTORY_ITEMS.find((x) => x.id === itemId) || HISTORY_ITEMS[0];
-      state.activeItem = item;
-      state.evidenceOpen = Boolean(openEvidence);
-
-      const bundle = pickBundleByPermitDate(state.permitDate);
-      const retro = isRetrospective(item.date, state.permitDate);
-
-      document.getElementById('modalTitle').textContent = item.title;
-      document.getElementById('modalBody').innerHTML = `
-        <div><strong>시행/개정일:</strong> ${escapeHtml(item.date)} (${retro ? '허가일 이후 개정 · 소급확인' : '허가 시 적용'})</div>
-        <div><strong>개요:</strong> ${escapeHtml(item.summary)}</div>
-        <div><strong>검토 메모:</strong> ${escapeHtml(item.detail)}</div>
-        <div><strong>매칭 구간:</strong> ${escapeHtml(bundle.era_label)}</div>
-        <div><strong>DRF 메타:</strong> ${escapeHtml(state.bundleSource)} (기준일: ${escapeHtml(state.bundleGeneratedAt)})</div>
-        ${buildEvidenceViewerHtml(item, bundle, retro)}
-      `;
-
-      const encoded = encodeURIComponent(item.query);
-      const bundleUrl = (bundle.pdf_url && bundle.pdf_url.trim())
-        ? bundle.pdf_url.trim()
-        : `https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=${encoded}`;
-
-      document.getElementById('btnLawSearch').href = bundleUrl;
-      document.getElementById('btnLawHistory').href = `https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=${encoded}`;
-      document.getElementById('btnToggleEvidence').textContent = state.evidenceOpen ? '증빙 뷰어 접기' : '구간 증빙 뷰어';
-
-      document.getElementById('historyModal').classList.add('open');
-    }
-
-    function closeHistoryModal() {
-      state.evidenceOpen = false;
-      document.getElementById('historyModal').classList.remove('open');
-    }
-
-    function copyText(text, successMsg) {
-      navigator.clipboard?.writeText(text)
-        .then(() => showToast(successMsg))
-        .catch(() => showToast('클립보드 복사에 실패했습니다.'));
-    }
-
-    function renderAll() {
-      renderHeaderChips();
-      renderBundleBanner();
-      renderStats();
-      renderHistoryList();
-    }
-
-    function bindEvents() {
-      document.getElementById('permitDateInput').addEventListener('change', (e) => {
-        state.permitDate = e.target.value || '2004-05-01';
-        renderAll();
-      });
-      document.getElementById('buildingNameInput').addEventListener('input', (e) => {
-        state.buildingName = e.target.value;
-        renderHeaderChips();
-      });
-      document.getElementById('usageSelect').addEventListener('change', (e) => {
-        state.usage = e.target.value;
-        renderHeaderChips();
-      });
-      document.getElementById('filterBar').addEventListener('click', (e) => {
-        const btn = e.target.closest('.filter-btn');
-        if (!btn) return;
-        state.filter = btn.dataset.filter;
-        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
-        renderHistoryList();
-      });
-      document.getElementById('btnReset').addEventListener('click', () => {
-        state.permitDate = '2004-05-01';
-        state.buildingName = '1행정동';
-        state.usage = '업무시설 (1800㎡)';
-        state.filter = 'all';
-        document.getElementById('permitDateInput').value = state.permitDate;
-        document.getElementById('buildingNameInput').value = state.buildingName;
-        document.getElementById('usageSelect').value = state.usage;
-        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('active', b.dataset.filter === 'all'));
-        renderAll();
-        showToast('조건을 초기화했습니다.');
-      });
-      document.getElementById('btnCopySummary').addEventListener('click', () => {
-        const bundle = pickBundleByPermitDate(state.permitDate);
-        const text = `[${state.buildingName}] 허가일 ${state.permitDate} | ${state.usage} | 구간: ${bundle.era_label}`;
-        copyText(text, '요약 내용을 복사했습니다.');
-      });
-      document.getElementById('btnOpenBundleModal').addEventListener('click', () => {
-        openHistoryModal(HISTORY_ITEMS[0].id, true);
-      });
-      document.getElementById('btnToggleEvidence').addEventListener('click', () => {
-        const itemId = state.activeItem?.id || HISTORY_ITEMS[0].id;
-        openHistoryModal(itemId, !state.evidenceOpen);
-      });
-      document.getElementById('btnPrintEvidence').addEventListener('click', () => {
-        if (!state.evidenceOpen) {
-          openHistoryModal(state.activeItem?.id || HISTORY_ITEMS[0].id, true);
-        }
-        window.print();
-      });
-      document.getElementById('btnCloseModal').addEventListener('click', closeHistoryModal);
-      document.getElementById('historyModal').addEventListener('click', (e) => {
-        if (e.target.id === 'historyModal') closeHistoryModal();
-      });
-      document.getElementById('btnCopyDetail').addEventListener('click', () => {
-        if (!state.activeItem) return;
-        const bundle = pickBundleByPermitDate(state.permitDate);
-        const text = `${state.activeItem.title} (${state.activeItem.date}) - ${bundle.era_label}\n${state.activeItem.summary}\n출처: ${state.bundleSource}`;
-        copyText(text, '상세 내용을 복사했습니다.');
-      });
-    }
-
-    function init() {
-      bindEvents();
-      renderAll();
-      loadHistoryBundles();
-    }
-
-    init();
-  </script>
-</body>
-</html>
+        pdf_url: '
