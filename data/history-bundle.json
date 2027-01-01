@@ -34,4 +34,13 @@
       "era_label": "NFPC/NFTC 및 시행령 별표 구간 (2022-12-01~)",
       "from_date": "2022-12-01",
       "to_date": "2099-12-31",
-      "pdf_url": "
+      "pdf_url": "https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=%ED%99%94%EC%9E%AC%EC%95%88%EC%A0%84%EC%84%B1%EB%8A%A5%EA%B8%B0%EC%A4%80",
+      "note": "분법 이후 현행 기준·별표 조회 연결",
+      "facilities": [
+        "물분무등소화설비",
+        "연결살수설비",
+        "유도등 및 유도표지"
+      ]
+    }
+  ]
+}
