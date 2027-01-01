@@ -3,795 +3,945 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#c8322b" />
+  <meta name="theme-color" content="#c62828" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="소방·방화 규정 체크앱" />
+  <meta name="apple-mobile-web-app-title" content="소방·방화 체크앱" />
   <title>소방·방화 규정 체크앱</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #c62828;
+      --primary-dark: #9e1b1b;
+      --blue-bg: #eff6ff;
+      --blue-text: #1d4ed8;
+      --green-bg: #ecfdf5;
+      --green-text: #047857;
+      --amber-bg: #fffbeb;
+      --amber-text: #b45309;
+      --radius: 14px;
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-      background-color: #f3f5f9;
-      color: #111827;
       margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      line-height: 1.45;
     }
-    .app-shell {
-      max-width: 480px;
+
+    .app {
+      max-width: 520px;
       margin: 0 auto;
       min-height: 100vh;
-      background-color: #f3f5f9;
-      padding-bottom: 48px;
+      padding: 0 12px 48px;
     }
-    .card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+
+    /* 상단 헤더 */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      margin: 0 -12px 12px;
+      padding: 12px 14px;
     }
-    .fire-btn {
-      background-color: #c8322b;
-      color: #ffffff;
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .fire-btn:active { background-color: #a92721; }
-    .chip-dark-active {
-      background-color: #111827;
-      color: #ffffff;
-      border-color: #111827;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
     }
-    .chip-fire-active {
-      background-color: #c8322b;
-      color: #ffffff;
-      border-color: #c8322b;
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
     }
-    .chip-idle {
-      background-color: #ffffff;
+    .header-actions { display: flex; gap: 6px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:active { background: var(--primary-dark); }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
       color: #374151;
-      border-color: #d1d5db;
     }
-    /* 스크롤바 최소화 */
-    .thin-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
-    .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .badge.blue { background: var(--blue-bg); color: var(--blue-text); }
+
+    /* 카드 공통 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 2px;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    /* 입력 폼 */
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .input-unit {
+      position: relative;
+    }
+    .input-unit input { padding-right: 34px; }
+    .unit-text {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .basement-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      background: #fff;
+    }
+    .basement-toggle input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    /* 최근 검색 내역 */
+    .recent-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .recent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .recent-title { font-size: 12px; font-weight: 700; color: #374151; }
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .recent-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .recent-chip {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #1f2937;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .recent-chip:active { background: #e5e7eb; }
+    .recent-empty { font-size: 11px; color: var(--muted); }
+
+    /* 소방시설 요약 */
+    .facility-group {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fcfcfd;
+    }
+    .facility-group:last-child { margin-bottom: 0; }
+    .group-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .facility-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+    .facility-item:last-child { margin-bottom: 0; }
+    .facility-name { font-size: 13px; font-weight: 700; }
+    .facility-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* 3번 연혁 필터 */
+    .summary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .summary-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .summary-box .count-green { color: var(--green-text); font-size: 14px; font-weight: 800; }
+    .summary-box .count-amber { color: var(--amber-text); font-size: 14px; font-weight: 800; }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #374151;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn.is-active {
+      background: #111827;
+      border-color: #111827;
+      color: #fff;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fff;
+    }
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .history-date { font-size: 12px; font-weight: 800; }
+    .tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-cat { background: var(--blue-bg); color: var(--blue-text); }
+    .tag-applied { background: var(--green-bg); color: var(--green-text); }
+    .tag-after { background: var(--amber-bg); color: var(--amber-text); }
+    .history-title { font-size: 13px; font-weight: 800; margin-bottom: 2px; }
+    .history-desc { font-size: 12px; color: #4b5563; }
+
+    /* 4번 체크리스트 필터 */
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #374151;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .seg-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .check-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .check-item:last-child { margin-bottom: 0; }
+    .check-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .check-head input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .check-title { font-size: 13px; font-weight: 700; margin-top: 3px; }
+    .check-code { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .check-memo {
+      margin-top: 8px;
+      height: 36px;
+      font-size: 12px;
+      background: #f9fafb;
+    }
+
+    .empty-msg {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 20px 10px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+    .hidden { display: none !important; }
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 24px;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(17, 24, 39, 0.94);
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: #111827;
       color: #fff;
-      padding: 10px 16px;
-      border-radius: 9999px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.2s ease;
+      transition: opacity 0.2s ease;
       z-index: 50;
-      white-space: nowrap;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- 상단 고정 헤더 (0% 진행률 막대 완전 제거) -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-3 shadow-sm">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#c8322b] shrink-0"></span>
-          <h1 class="text-[16px] font-extrabold tracking-tight text-gray-900 truncate">소방·방화 규정 체크앱</h1>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>소방·방화 규정 체크앱</span>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnReset" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 active:scale-95 transition">초기화</button>
-          <button id="btnCopy" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg fire-btn shadow-sm active:scale-95 transition">요약복사</button>
+        <div class="header-actions">
+          <button type="button" class="btn" id="btnReset">초기화</button>
+          <button type="button" class="btn btn-primary" id="btnCopy">요약복사</button>
         </div>
       </div>
-      <!-- 현재 선택 정보 배지 -->
-      <div class="mt-2 flex flex-wrap items-center gap-1.5">
-        <span id="badgeBuilding" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-800 border border-gray-200"></span>
-        <span id="badgeDate" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-gray-200">허가일: 2018-06-01</span>
-        <span id="badgeTarget" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">발전시설 (1,800㎡)</span>
-      </div>
+      <div class="badges" id="headerBadges"></div>
     </header>
 
-    <main class="px-3.5 pt-3.5 space-y-3.5">
-      <!-- 1. 기본 정보 입력 -->
-      <section class="card p-4">
-        <div class="mb-3">
-          <h2 class="text-[15px] font-extrabold text-gray-900">1. 기본 정보 입력</h2>
-          <p class="text-[12px] text-gray-500 mt-0.5">입력값에 따라 소방시설·개정연혁·체크리스트가 즉시 갱신됩니다.</p>
+    <!-- 1. 기본 정보 입력 -->
+    <section class="card">
+      <h2 class="card-title">1. 기본 정보 입력</h2>
+      <p class="card-sub">입력값에 따라 소방시설·개정연혁·체크리스트가 즉시 갱신됩니다.</p>
+
+      <div class="field">
+        <label class="label" for="buildingName">건물명 (선택)</label>
+        <input type="text" id="buildingName" placeholder="예: 거제 ○○빌딩, 서울 △△타워" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="permitDate">건축허가일 (시행일 비교 기준)</label>
+        <input type="date" id="permitDate" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="targetType">특정소방대상물 (시행령 별표 2 전체 30종)</label>
+        <select id="targetType"></select>
+      </div>
+
+      <div class="grid-2 field" id="dimensionRow">
+        <div class="input-unit">
+          <label class="label" id="areaLabel" for="areaInput">연면적 (㎡)</label>
+          <input type="number" id="areaInput" min="0" step="1" placeholder="0" />
+          <span class="unit-text" id="areaUnit">㎡</span>
         </div>
-
-        <div class="space-y-3">
-          <!-- 건물명 입력란 -->
-          <div>
-            <label for="buildingName" class="block text-xs font-bold text-gray-700 mb-1">건물명 (선택)</label>
-            <div class="flex gap-1.5">
-              <input id="buildingName" type="text" placeholder="예: 서울변전소 본관, 강남○○빌딩" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#c8322b]/30 focus:border-[#c8322b]" />
-              <button id="btnSaveHistory" type="button" class="shrink-0 px-3 py-2 rounded-xl border border-gray-300 bg-gray-50 text-xs font-bold text-gray-700 hover:bg-gray-100 active:scale-95 transition">저장</button>
-            </div>
-          </div>
-
-          <!-- 최근 검색 내역 -->
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-bold text-gray-700">최근 검색 내역</span>
-              <button id="btnClearHistory" type="button" class="text-[11px] font-medium text-gray-400 hover:text-gray-600">전체 삭제</button>
-            </div>
-            <div id="recentHistoryList" class="flex gap-1.5 overflow-x-auto pb-1 thin-scroll"></div>
-          </div>
-
-          <!-- 건축허가일 -->
-          <div>
-            <label for="permitDate" class="block text-xs font-bold text-gray-700 mb-1">건축허가일 (시행일 비교 기준)</label>
-            <input id="permitDate" type="date" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#c8322b]/30 focus:border-[#c8322b]" />
-          </div>
-
-          <!-- 특정소방대상물 -->
-          <div>
-            <label for="targetType" class="block text-xs font-bold text-gray-700 mb-1">특정소방대상물 (시행령 별표 2 주요 30종)</label>
-            <select id="targetType" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#c8322b]/30 focus:border-[#c8322b]"></select>
-          </div>
-
-          <!-- 연면적 / 길이 동적 전환 + 지상층수 -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <div id="sizeFieldWrap">
-              <label id="sizeLabel" for="sizeInput" class="block text-xs font-bold text-gray-700 mb-1">연면적 (㎡)</label>
-              <div class="relative">
-                <input id="sizeInput" type="number" min="0" step="1" class="w-full rounded-xl border border-gray-300 pl-3 pr-8 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#c8322b]/30 focus:border-[#c8322b]" />
-                <span id="sizeUnit" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">㎡</span>
-              </div>
-            </div>
-
-            <div id="aboveFloorsWrap">
-              <label for="aboveFloors" class="block text-xs font-bold text-gray-700 mb-1">지상 층수</label>
-              <div class="relative">
-                <input id="aboveFloors" type="number" min="0" step="1" class="w-full rounded-xl border border-gray-300 pl-3 pr-8 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#c8322b]/30 focus:border-[#c8322b]" />
-                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">층</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 지하층 유무 체크박스 및 지하층수 -->
-          <div id="basementWrap">
-            <span class="block text-xs font-bold text-gray-700 mb-1">지하층 유무</span>
-            <div class="grid grid-cols-2 gap-2.5 items-center">
-              <label class="flex items-center gap-2 rounded-xl border border-gray-300 px-3 py-2.5 cursor-pointer select-none bg-white">
-                <input id="hasBasement" type="checkbox" class="w-4 h-4 accent-[#c8322b] rounded" />
-                <span class="text-sm font-semibold text-gray-800">지하층 있음</span>
-              </label>
-              <div id="basementFloorsWrap" class="relative">
-                <input id="basementFloors" type="number" min="0" step="1" class="w-full rounded-xl border border-gray-300 pl-3 pr-8 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#c8322b]/30 focus:border-[#c8322b] disabled:bg-gray-100 disabled:text-gray-400" />
-                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">층</span>
-              </div>
-            </div>
-          </div>
+        <div id="aboveFloorsWrap">
+          <label class="label" for="aboveFloors">지상 층수</label>
+          <input type="number" id="aboveFloors" min="1" step="1" placeholder="1" />
         </div>
-      </section>
+      </div>
 
-      <!-- 2. 설치해야 할 소방시설 (자동 산출) -->
-      <section class="card p-4">
-        <div class="mb-3">
-          <h2 class="text-[15px] font-extrabold text-gray-900">2. 설치해야 할 소방시설 (자동 산출)</h2>
-          <p class="text-[12px] text-gray-500 mt-0.5">5대 분류별 의무 설치 대상 목록 및 적용 기준 요약</p>
+      <div class="grid-2 field" id="basementRow">
+        <label class="basement-toggle" for="hasBasement">
+          <input type="checkbox" id="hasBasement" />
+          <span>지하층 있음</span>
+        </label>
+        <div class="input-unit" id="basementFloorsWrap">
+          <input type="number" id="basementFloors" min="1" step="1" placeholder="1" />
+          <span class="unit-text">층</span>
         </div>
-        <div id="facilityList" class="space-y-2.5"></div>
-      </section>
+      </div>
 
-      <!-- 3. 건축허가일 기준 주요 개정사항 연혁 -->
-      <section class="card p-4">
-        <div class="mb-2.5">
-          <h2 class="text-[15px] font-extrabold text-gray-900">3. 건축허가일 기준 주요 개정사항 연혁</h2>
-          <p class="text-[12px] text-gray-500 mt-0.5">NFPC/NFTC · 소방청 주요 개정 연혁 비교</p>
+      <div class="recent-wrap">
+        <div class="recent-header">
+          <span class="recent-title">최근 검색 내역</span>
+          <button type="button" class="btn-link" id="btnClearRecent">전체 삭제</button>
         </div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+    </section>
 
-        <!-- 요약 배지 -->
-        <div class="grid grid-cols-2 gap-2 mb-3">
-          <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 flex items-center justify-between">
-            <span class="text-xs font-bold text-emerald-800">허가 시 적용</span>
-            <span id="countApplied" class="text-sm font-extrabold text-emerald-700">0건</span>
-          </div>
-          <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 flex items-center justify-between">
-            <span class="text-xs font-bold text-amber-800">이후 개정 (소급확인)</span>
-            <span id="countAfter" class="text-sm font-extrabold text-amber-700">0건</span>
-          </div>
+    <!-- 2. 설치해야 할 소방시설 -->
+    <section class="card">
+      <h2 class="card-title">2. 설치해야 할 소방시설 (자동 산출)</h2>
+      <p class="card-sub">최신 규정(소급적용 기준 포함) 기반 의무 설치 대상 목록</p>
+      <div id="facilityContainer"></div>
+    </section>
+
+    <!-- 3. 건축허가일 기준 주요 개정사항 연혁 -->
+    <section class="card">
+      <h2 class="card-title">3. 건축허가일 기준 주요 개정사항 연혁</h2>
+      <p class="card-sub">NFPC/NFTC 및 주요 소방시설 기준 개정 연혁 비교</p>
+
+      <div class="summary-row">
+        <div class="summary-box">
+          <span>허가 시 적용</span>
+          <span class="count-green" id="appliedCount">0건</span>
         </div>
-
-        <!-- 필터 버튼 그룹 (모두 활성화) -->
-        <div id="historyFilterGroup" class="flex flex-wrap gap-1.5 mb-3">
-          <button type="button" data-history-filter="ALL" class="px-3 py-1.5 rounded-full border text-xs font-bold transition chip-dark-active">전체</button>
-          <button type="button" data-history-filter="APPLIED" class="px-3 py-1.5 rounded-full border text-xs font-bold transition chip-idle">적용됨</button>
-          <button type="button" data-history-filter="AFTER" class="px-3 py-1.5 rounded-full border text-xs font-bold transition chip-idle">이후 개정</button>
-          <button type="button" data-history-filter="소화설비" class="px-3 py-1.5 rounded-full border text-xs font-bold transition chip-idle">소화설비</button>
-          <button type="button" data-history-filter="경보설비" class="px-3 py-1.5 rounded-full border text-xs font-bold transition chip-idle">경보설비</button>
-          <button type="button" data-history-filter="피난·용수·활동" class="px-3 py-1.5 rounded-full border text-xs font-bold transition chip-idle">피난·용수·활동</button>
+        <div class="summary-box">
+          <span>이후 개정 (소급확인)</span>
+          <span class="count-amber" id="afterCount">0건</span>
         </div>
+      </div>
 
-        <!-- 연혁 카드 목록 -->
-        <div id="historyList" class="space-y-2 max-h-[380px] overflow-y-auto pr-0.5 thin-scroll"></div>
-      </section>
+      <div class="chip-row" id="historyFilterRow">
+        <button type="button" class="chip-btn is-active" data-history-filter="ALL">전체</button>
+        <button type="button" class="chip-btn" data-history-filter="APPLIED">적용됨</button>
+        <button type="button" class="chip-btn" data-history-filter="AFTER">이후 개정</button>
+        <button type="button" class="chip-btn" data-history-filter="소화설비">소화설비</button>
+        <button type="button" class="chip-btn" data-history-filter="경보설비">경보설비</button>
+        <button type="button" class="chip-btn" data-history-filter="피난·용수·활동">피난·용수·활동</button>
+      </div>
 
-      <!-- 4. 기준 체크리스트 -->
-      <section class="card p-4">
-        <div class="mb-2.5">
-          <h2 class="text-[15px] font-extrabold text-gray-900">4. 기준 체크리스트</h2>
-          <p class="text-[12px] text-gray-500 mt-0.5">NFPC/NFTC(화재안전기준) · 건축물의 피난·방화구조 등의 기준에 관한 규칙</p>
-        </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
 
-        <!-- 체크리스트 필터 버튼 그룹 (3개 모두 활성화) -->
-        <div id="checklistFilterGroup" class="grid grid-cols-3 gap-1.5 mb-3">
-          <button type="button" data-checklist-filter="ALL" class="py-2 rounded-xl border text-xs font-bold transition chip-fire-active">전체</button>
-          <button type="button" data-checklist-filter="NFTC" class="py-2 rounded-xl border text-xs font-bold transition chip-idle">NFPC/NFTC</button>
-          <button type="button" data-checklist-filter="BUILDING" class="py-2 rounded-xl border text-xs font-bold transition chip-idle">피난·방화규칙</button>
-        </div>
+    <!-- 4. 기준 체크리스트 -->
+    <section class="card">
+      <h2 class="card-title">4. 기준 체크리스트</h2>
+      <p class="card-sub">NFPC/NFTC(화재안전기준) · 건축물의 피난·방화구조 등의 기준에 관한 규칙</p>
 
-        <div id="checklistList" class="space-y-2.5"></div>
-      </section>
-    </main>
+      <div class="seg-row" id="checklistFilterRow">
+        <button type="button" class="seg-btn is-active" data-checklist-filter="ALL">전체</button>
+        <button type="button" class="seg-btn" data-checklist-filter="NFTC">NFPC/NFTC</button>
+        <button type="button" class="seg-btn" data-checklist-filter="BUILDING">피난·방화규칙</button>
+      </div>
+
+      <div id="checklistContainer"></div>
+    </section>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div class="toast" id="toast"></div>
 
   <script>
-    (function () {
-      const STORAGE_KEYS = {
-        state: 'fire_safety_app_state_v2',
-        history: 'fire_safety_app_recent_v2',
+    const TARGET_TYPES = [
+      '공동주택', '근린생활시설', '문화 및 집회시설', '종교시설', '판매시설',
+      '운수시설', '의료시설', '교육연구시설', '노유자시설', '수련시설',
+      '운동시설', '업무시설', '숙박시설', '위락시설', '공장',
+      '창고시설', '위험물 저장 및 처리 시설', '항공기 및 자동차 관련 시설', '동물 및 식물 관련 시설', '자원순환 관련 시설',
+      '교정 및 군사시설', '방송통신시설', '발전시설', '묘지 관련 시설', '관광 휴게시설',
+      '장례시설', '지하가', '지하구', '문화재', '복합건축물'
+    ];
+
+    const HISTORY_DATA = [
+      { date: '2023-12-01', category: '소화설비', title: '자동소화장치(상업용)', desc: '판매시설(대규모점포) 입점 일반음식점·집단급식소 주방에 상업용 주방자동소화장치 의무화.' },
+      { date: '2022-12-01', category: '소화설비', title: '스프링클러설비', desc: '소방시설법 분법 시행, 숙박시설(바닥면적 합계 600㎡ 이상) 모든 층 추가 및 랙식 창고 기준 정비.' },
+      { date: '2022-12-01', category: '소화설비', title: '간이스프링클러설비', desc: '연립·다세대주택(주택전용), 숙박시설(300㎡ 이상~600㎡ 미만) 설치 대상 추가.' },
+      { date: '2022-02-25', category: '소화설비', title: '소화기구·스프링클러(ESS)', desc: '발전시설 중 전기저장시설(ESS) 및 근생 조산원·산후조리원 설치 기준 신설.' },
+      { date: '2021-10-14', category: '경보설비', title: '자동화재탐지설비', desc: '일정 규모 이상 근린생활시설·복합건축물 감지기·발신기 설치 기준 강화.' },
+      { date: '2020-08-14', category: '피난·용수·활동', title: '무선통신보조설비(지하구)', desc: '지하구·터널 등 소방활동설비 무선통신보조설비 적용 및 소급 확인 기준 정비.' },
+      { date: '2019-08-06', category: '피난·용수·활동', title: '피난기구·유도등', desc: '노유자시설·의료시설 피난설비 및 피난유도선 시인성 확보 기준 강화.' },
+      { date: '2018-01-27', category: '소화설비', title: '스프링클러설비 층수 기준', desc: '특정소방대상물 6층 이상 모든 층 스프링클러설비 의무 설치로 확대.' },
+      { date: '2016-07-01', category: '경보설비', title: '비상경보설비·단독경보형감지기', desc: '숙박·노유자 등 취약시설 경보설비 설치 기준 확대.' },
+      { date: '2015-01-01', category: '피난·용수·활동', title: '소화용수설비(상수도)', desc: '연면적 기준 충족 시 상수도소화용수설비 및 소화전 확보 기준 정비.' },
+      { date: '2004-05-29', category: '소화설비', title: '제연설비·특별피난계단', desc: '지하층·고층 건축물 제연설비 설치 및 방화구획 기준 강화.' },
+      { date: '1992-07-28', category: '경보설비', title: '비상방송설비', desc: '비상방송설비 설치 기준 신설 및 용도분류체계 일원화.' }
+    ];
+
+    const CHECKLIST_DATA = [
+      { id: 'c1', group: 'NFTC', law: 'NFPC/NFTC', badge: '', title: '소화기구 설치 수량, 보행거리(소형 20m·대형 30m) 및 표지 적정성', code: 'NFPC 101 / NFTC 101' },
+      { id: 'c2', group: 'NFTC', law: 'NFPC/NFTC', badge: '연면적 1,500㎡↑ 또는 6층↑', title: '옥내소화전·스프링클러 수원 및 펌프 정격토출량·양정 확보', code: 'NFPC 102·103 / NFTC 102·103' },
+      { id: 'c3', group: 'NFTC', law: 'NFPC/NFTC', badge: '', title: '자동화재탐지설비 감지기·발신기·수신기 및 음향장치 적정성', code: 'NFPC 203 / NFTC 203' },
+      { id: 'c4', group: 'NFTC', law: 'NFPC/NFTC', badge: '', title: '유도등·유도표지 및 피난유도선 시인성·예비전원 확보', code: 'NFPC 303 / NFTC 303' },
+      { id: 'c5', group: 'NFTC', law: 'NFPC/NFTC', badge: '지하층·11층↑·지하구', title: '무선통신보조설비 접속단자·누설동축케이블 유지 상태', code: 'NFPC 505 / NFTC 505' },
+      { id: 'c6', group: 'BUILDING', law: '피난·방화규칙', badge: '건축물 규칙', title: '방화구획(층별·면적별·용도별) 및 방화셔터·방화문 자동폐쇄 상태', code: '건축물의 피난·방화구조 등의 기준에 관한 규칙 제14조' },
+      { id: 'c7', group: 'BUILDING', law: '피난·방화규칙', badge: '건축물 규칙', title: '직통계단·피난계단·특별피난계단 유효폭 및 장애물 적치 여부', code: '건축물의 피난·방화구조 등의 기준에 관한 규칙 제8조·제9조' },
+      { id: 'c8', group: 'BUILDING', law: '피난·방화규칙', badge: '건축물 규칙', title: '내부 마감재료 및 외벽 마감재료 방화·불연/준불연 성능 확보', code: '건축물의 피난·방화구조 등의 기준에 관한 규칙 제24조' },
+      { id: 'c9', group: 'BUILDING', law: '피난·방화규칙', badge: '건축물 규칙', title: '방화벽 및 구획 관통부 내화충전구조(방화실링) 시공 적정성', code: '건축물의 피난·방화구조 등의 기준에 관한 규칙 제14조·제21조' }
+    ];
+
+    const KEYS = {
+      state: 'fire_check_state_v2',
+      recent: 'fire_check_recent_v2'
+    };
+
+    const DEFAULT_STATE = {
+      buildingName: '',
+      permitDate: '2018-06-01',
+      targetType: '발전시설',
+      areaOrLength: 1800,
+      aboveFloors: 6,
+      hasBasement: true,
+      basementFloors: 1,
+      historyFilter: 'ALL',
+      checklistFilter: 'ALL',
+      checks: {},
+      memos: {}
+    };
+
+    let state = loadState();
+    let recentList = loadRecent();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KEYS.state);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : { ...DEFAULT_STATE };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
+    }
+    function saveState() {
+      localStorage.setItem(KEYS.state, JSON.stringify(state));
+    }
+    function loadRecent() {
+      try {
+        return JSON.parse(localStorage.getItem(KEYS.recent) || '[]');
+      } catch {
+        return [];
+      }
+    }
+    function saveRecent() {
+      localStorage.setItem(KEYS.recent, JSON.stringify(recentList));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function addRecentFromState() {
+      const isTunnel = state.targetType === '지하구';
+      const item = {
+        id: Date.now(),
+        buildingName: (state.buildingName || '').trim(),
+        permitDate: state.permitDate || '',
+        targetType: state.targetType || '',
+        areaOrLength: Number(state.areaOrLength) || 0,
+        aboveFloors: Number(state.aboveFloors) || 1,
+        hasBasement: isTunnel ? false : Boolean(state.hasBasement),
+        basementFloors: isTunnel ? 0 : (Number(state.basementFloors) || 1)
       };
-
-      const TARGET_TYPES = [
-        '공동주택', '근린생활시설', '문화 및 집회시설', '종교시설', '판매시설',
-        '운수시설', '의료시설', '교육연구시설', '노유자시설', '수련시설',
-        '운동시설', '업무시설', '숙박시설', '위락시설', '공장',
-        '창고시설', '위험물 저장 및 처리 시설', '항공기 및 자동차 관련 시설', '동물 및 식물 관련 시설', '자원순환 관련 시설',
-        '교정 및 군사 시설', '방송통신시설', '발전시설', '묘지 관련 시설', '관광 휴게시설',
-        '장례시설', '지하가', '지하구', '문화재', '복합건축물'
-      ];
-
-      // 1992~2024년 주요 소방 개정 연혁 (13건)
-      const REVISIONS = [
-        { date: '2024.01.01', cat: '피난·용수·활동', title: '지하층 피난안전구역·제연설비 기준 정비', desc: '고층·지하연계 건축물 제연설비 및 피난유도 기준 합리화.' },
-        { date: '2023.12.01', cat: '소화설비', title: '자동소화장치(상업용)', desc: '판매시설(대규모점포) 입점 일반음식점·집단급식소 주방에 상업용 주방자동소화장치 의무화.' },
-        { date: '2022.12.01', cat: '소화설비', title: '스프링클러설비', desc: '숙박시설(바닥면적 합계 600㎡ 이상) 모든 층 추가 및 랙식 창고 기준 정비.' },
-        { date: '2022.12.01', cat: '소화설비', title: '간이스프링클러설비', desc: '연립·다세대주택(주택전용), 숙박시설(300㎡ 이상~600㎡ 미만) 설치 대상 추가.' },
-        { date: '2022.02.25', cat: '소화설비', title: '소화기구·스프링클러(ESS)', desc: '발전시설 중 전기저장시설(ESS) 및 근생 조산원·산후조리원 설치 기준 신설·강화.' },
-        { date: '2021.12.10', cat: '경보설비', title: '자동화재탐지설비·시각경보기', desc: '지하구 및 취약시설 감지기 오작동 방지 및 시각경보기 설치 범위 확대.' },
-        { date: '2020.08.05', cat: '피난·용수·활동', title: '방화구획 및 댐퍼 기준 강화', desc: '방화댐퍼 성능시험 의무화 및 층간 방화구획 내화충전구조 기준 명확화.' },
-        { date: '2018.01.27', cat: '소화설비', title: '6층 이상 건축물 스프링클러', desc: '층수가 6층 이상인 특정소방대상물의 모든 층에 스프링클러설비 설치 의무화.' },
-        { date: '2017.01.28', cat: '피난·용수·활동', title: '피난기구 및 완강기 기준 개선', desc: '숙박시설·노유자시설 피난기구 설치 기준 및 표지 시인성 강화.' },
-        { date: '2015.01.08', cat: '경보설비', title: '단독경보형감지기·비상경보설비', desc: '소규모 숙박·교육·수련시설 경보설비 적용 대상 확대.' },
-        { date: '2011.02.05', cat: '피난·용수·활동', title: '무선통신보조설비 기준 정비', desc: '지하층·지하가·11층 이상 건축물 및 일정 길이 이상 지하구 무선통신보조설비 강화.' },
-        { date: '2004.05.29', cat: '소화설비', title: '소방시설 설치유지법 전면 시행', desc: 'NFSC 화재안전기준 체계 도입 및 특정소방대상물 분류 전면 개편.' },
-        { date: '1992.07.28', cat: '경보설비', title: '비상방송설비', desc: '비상방송설비 설치 기준 신설 및 용도분류체계 일원화.' },
-      ];
-
-      // 4번 기준 체크리스트 (NFPC/NFTC + 피난·방화규칙 구분)
-      const CHECKLIST_ITEMS = [
-        { id: 'n1', group: 'NFTC', lawLabel: 'NFPC/NFTC', title: '소화기구 설치 수량, 보행거리(소형 20m·대형 30m) 및 표지 적정성', code: 'NFPC 101 / NFTC 101', tag: '' },
-        { id: 'n2', group: 'NFTC', lawLabel: 'NFPC/NFTC', title: '옥내소화전·스프링클러 수원 및 펌프 정격토출량·양정 확보', code: 'NFPC 102·103 / NFTC 102·103', tag: '연면적 1,500㎡↑ 또는 6층↑' },
-        { id: 'n3', group: 'NFTC', lawLabel: 'NFPC/NFTC', title: '자동화재탐지설비 감지기·발신기·수신기 및 음향장치 적정성', code: 'NFPC 203 / NFTC 203', tag: '' },
-        { id: 'n4', group: 'NFTC', lawLabel: 'NFPC/NFTC', title: '유도등·유도표지 및 피난유도선 시인성·예비전원 확보', code: 'NFPC 303 / NFTC 303', tag: '' },
-        { id: 'n5', group: 'NFTC', lawLabel: 'NFPC/NFTC', title: '연결송수관·비상콘센트·무선통신보조설비 접속단자 위치 및 상태', code: 'NFPC 502·504·505', tag: '지하층/지하구 확인' },
-        { id: 'b1', group: 'BUILDING', lawLabel: '피난·방화규칙', title: '층별·면적별 방화구획(방화벽·방화문·방화셔터) 구획 적정성', code: '피난·방화규칙 제14조', tag: '소급 여부 확인' },
-        { id: 'b2', group: 'BUILDING', lawLabel: '피난·방화규칙', title: '직통계단·피난계단·특별피난계단 유효폭 및 보행거리 확보', code: '피난·방화규칙 제8조·제9조', tag: '' },
-        { id: 'b3', group: 'BUILDING', lawLabel: '피난·방화규칙', title: '내부 마감재료(불연·준불연·난연) 및 외벽 마감재료 성능 확인', code: '피난·방화규칙 제24조', tag: '' },
-        { id: 'b4', group: 'BUILDING', lawLabel: '피난·방화규칙', title: '방화구획 관통부 내화충전구조 및 방화댐퍼 설치 적정성', code: '피난·방화규칙 제14조 제2항', tag: '2020년 개정 반영' },
-        { id: 'b5', group: 'BUILDING', lawLabel: '피난·방화규칙', title: '소방관 진입창 위치·크기·표지 및 배연설비 유효 개구부 확보', code: '피난·방화규칙 제18조의2·제14조', tag: '' },
-      ];
-
-      const DEFAULT_STATE = {
-        buildingName: '',
-        permitDate: '2018-06-01',
-        targetType: '발전시설',
-        sizeValue: 1800,
-        aboveFloors: 6,
-        hasBasement: true,
-        basementFloors: 1,
-        checks: {},
-        memos: {},
-        historyFilter: 'ALL',
-        checklistFilter: 'ALL',
-      };
-
-      const DEFAULT_RECENT = [
-        { buildingName: '서울변전소 본관', targetType: '발전시설', permitDate: '2018-06-01', sizeValue: 1800, aboveFloors: 6, hasBasement: true, basementFloors: 1 },
-        { buildingName: '여의도 전력구', targetType: '지하구', permitDate: '2015-03-10', sizeValue: 650, aboveFloors: 0, hasBasement: false, basementFloors: 0 },
-      ];
-
-      let state = loadState();
-      let recentHistory = loadRecent();
-
-      const el = {
-        btnReset: document.getElementById('btnReset'),
-        btnCopy: document.getElementById('btnCopy'),
-        btnSaveHistory: document.getElementById('btnSaveHistory'),
-        btnClearHistory: document.getElementById('btnClearHistory'),
-        badgeBuilding: document.getElementById('badgeBuilding'),
-        badgeDate: document.getElementById('badgeDate'),
-        badgeTarget: document.getElementById('badgeTarget'),
-        buildingName: document.getElementById('buildingName'),
-        recentHistoryList: document.getElementById('recentHistoryList'),
-        permitDate: document.getElementById('permitDate'),
-        targetType: document.getElementById('targetType'),
-        sizeLabel: document.getElementById('sizeLabel'),
-        sizeInput: document.getElementById('sizeInput'),
-        sizeUnit: document.getElementById('sizeUnit'),
-        aboveFloorsWrap: document.getElementById('aboveFloorsWrap'),
-        aboveFloors: document.getElementById('aboveFloors'),
-        basementWrap: document.getElementById('basementWrap'),
-        hasBasement: document.getElementById('hasBasement'),
-        basementFloors: document.getElementById('basementFloors'),
-        facilityList: document.getElementById('facilityList'),
-        countApplied: document.getElementById('countApplied'),
-        countAfter: document.getElementById('countAfter'),
-        historyFilterGroup: document.getElementById('historyFilterGroup'),
-        historyList: document.getElementById('historyList'),
-        checklistFilterGroup: document.getElementById('checklistFilterGroup'),
-        checklistList: document.getElementById('checklistList'),
-        toast: document.getElementById('toast'),
-      };
-
-      function showToast(msg) {
-        el.toast.textContent = msg;
-        el.toast.classList.add('show');
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => el.toast.classList.remove('show'), 1800);
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEYS.state);
-          if (!raw) return structuredClone(DEFAULT_STATE);
-          return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
-        } catch {
-          return structuredClone(DEFAULT_STATE);
-        }
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(state));
-        } catch {}
-      }
-
-      function loadRecent() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEYS.history);
-          if (!raw) return structuredClone(DEFAULT_RECENT);
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(DEFAULT_RECENT);
-        } catch {
-          return structuredClone(DEFAULT_RECENT);
-        }
-      }
-
-      function saveRecentToStorage() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(recentHistory));
-        } catch {}
-      }
-
-      function pushRecentSearch(customLabel) {
-        const entry = {
-          buildingName: (state.buildingName || '').trim(),
-          targetType: state.targetType,
-          permitDate: state.permitDate,
-          sizeValue: Number(state.sizeValue) || 0,
-          aboveFloors: Number(state.aboveFloors) || 0,
-          hasBasement: Boolean(state.hasBasement),
-          basementFloors: state.hasBasement ? (Number(state.basementFloors) || 0) : 0,
-        };
-        const deduped = recentHistory.filter(
-          (x) =>
-            !(
-              x.buildingName === entry.buildingName &&
-              x.targetType === entry.targetType &&
-              x.permitDate === entry.permitDate &&
-              x.sizeValue === entry.sizeValue &&
-              x.hasBasement === entry.hasBasement &&
-              x.basementFloors === entry.basementFloors
-            )
-        );
-        recentHistory = [entry, ...deduped].slice(0, 8);
-        saveRecentToStorage();
-        renderRecentHistory();
-        if (customLabel) showToast(customLabel);
-      }
-
-      function initTargetSelect() {
-        el.targetType.innerHTML = TARGET_TYPES.map((t) => `<option value="${t}">${t}</option>`).join('');
-      }
-
-      function syncInputsFromState() {
-        const isUndergroundDuct = state.targetType === '지하구';
-        el.buildingName.value = state.buildingName || '';
-        el.permitDate.value = state.permitDate || '2018-06-01';
-        el.targetType.value = state.targetType || '발전시설';
-        el.sizeInput.value = state.sizeValue ?? 0;
-        el.aboveFloors.value = state.aboveFloors ?? 0;
-        el.hasBasement.checked = Boolean(state.hasBasement);
-        el.basementFloors.value = state.basementFloors ?? 0;
-        el.basementFloors.disabled = !state.hasBasement;
-
-        // 지하구 선택 시 연면적(㎡) ↔ 길이(m) 동적 전환
-        if (isUndergroundDuct) {
-          el.sizeLabel.textContent = '길이 (m)';
-          el.sizeUnit.textContent = 'm';
-          el.aboveFloorsWrap.classList.add('hidden');
-          el.basementWrap.classList.add('hidden');
-        } else {
-          el.sizeLabel.textContent = '연면적 (㎡)';
-          el.sizeUnit.textContent = '㎡';
-          el.aboveFloorsWrap.classList.remove('hidden');
-          el.basementWrap.classList.remove('hidden');
-        }
-      }
-
-      function renderHeaderBadges() {
-        const isDuct = state.targetType === '지하구';
-        const formattedSize = Number(state.sizeValue || 0).toLocaleString('ko-KR');
-        if (state.buildingName && state.buildingName.trim()) {
-          el.badgeBuilding.textContent = state.buildingName.trim();
-          el.badgeBuilding.classList.remove('hidden');
-        } else {
-          el.badgeBuilding.classList.add('hidden');
-        }
-        el.badgeDate.textContent = `허가일: ${state.permitDate || '-'}`;
-        el.badgeTarget.textContent = `${state.targetType} (${formattedSize}${isDuct ? 'm' : '㎡'})`;
-      }
-
-      function renderRecentHistory() {
-        if (!recentHistory.length) {
-          el.recentHistoryList.innerHTML = `<span class="text-[11px] text-gray-400 py-1">저장된 최근 검색 내역이 없습니다.</span>`;
-          return;
-        }
-        el.recentHistoryList.innerHTML = recentHistory
-          .map((item, idx) => {
-            const isDuct = item.targetType === '지하구';
-            const unit = isDuct ? 'm' : '㎡';
-            const title = item.buildingName ? item.buildingName : item.targetType;
-            const sub = `${Number(item.sizeValue || 0).toLocaleString()}${unit} · ${item.permitDate.slice(2)}`;
-            return `
-              <button type="button" data-recent-idx="${idx}" class="shrink-0 text-left px-2.5 py-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 active:scale-95 transition">
-                <div class="text-[11px] font-bold text-gray-800 leading-tight">${escapeHtml(title)}</div>
-                <div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(sub)}</div>
-              </button>
-            `;
-          })
-          .join('');
-      }
-
-      function calculateFacilities() {
-        const isDuct = state.targetType === '지하구';
-        const size = Number(state.sizeValue) || 0;
-        const floors = Number(state.aboveFloors) || 0;
-        const hasB = Boolean(state.hasBasement) && (Number(state.basementFloors) || 0) > 0;
-        const bFloors = hasB ? Number(state.basementFloors) : 0;
-
-        const groups = [
-          { name: '소화설비', items: [] },
-          { name: '경보설비', items: [] },
-          { name: '피난구조설비', items: [] },
-          { name: '소화용수설비', items: [] },
-          { name: '소화활동설비', items: [] },
-        ];
-
-        if (isDuct) {
-          groups[0].items.push({ t: '소화기구', d: '지하구 규모·구획에 따른 적정 수량 배치' });
-          if (size >= 500) groups[0].items.push({ t: '연소방지설비', d: '길이 500m 이상 지하구 (소급적용 확인)' });
-          groups[1].items.push({ t: '자동화재탐지설비', d: '전력·통신 지하구 감지기 및 수신기 설치' });
-          groups[2].items.push({ t: '유도등·유도표지', d: '피난구 및 통로 방향 표시' });
-          groups[4].items.push({ t: '무선통신보조설비', d: '지하구 길이 500m 이상 등 기준 확인' });
-          groups[4].items.push({ t: '연결살수설비', d: '방화구획 및 소화활동 구역 확인' });
-        } else {
-          if (size >= 33) groups[0].items.push({ t: '소화기구', d: '연면적 33㎡ 이상' });
-          if (state.targetType === '발전시설') {
-            groups[0].items.push({ t: '물분무등소화설비 (ESS·변전실 확인)', d: '발전시설·전기실·전기저장시설 특화' });
-          }
-          if (size >= 1500) {
-            groups[0].items.push({ t: '옥내소화전설비', d: '연면적 3,000㎡(특정용도 1,500㎡) 이상' });
-          }
-          if (floors >= 6 || size >= 5000) {
-            groups[0].items.push({ t: '스프링클러설비', d: '6층 이상 모든 층 또는 대규모 건축물 기준' });
-          }
-          if (size >= 400 || floors >= 3 || hasB) {
-            groups[1].items.push({ t: '자동화재탐지설비', d: '연면적·층수·지하층 기준에 따른 의무 설치' });
-          }
-          if (size >= 400) groups[1].items.push({ t: '비상경보설비', d: '연면적 400㎡ 이상(지하층·무창층 포함)' });
-          if (size >= 3500 || floors >= 11) groups[1].items.push({ t: '비상방송설비', d: '연면적 3,500㎡ 이상 또는 11층 이상' });
-
-          groups[2].items.push({ t: '유도등·유도표지 및 비상조명등', d: '피난구·통로 유도등 및 지하층 조명 확보' });
-          if (floors >= 3) groups[2].items.push({ t: '피난기구(완강기 등)', d: '3층 이상(일부 용도 2층 이상) 피난기구 설치' });
-
-          if (size >= 5000) groups[3].items.push({ t: '상수도소화용수설비', d: '연면적 5,000㎡ 이상 확인' });
-
-          if (hasB || floors >= 5) {
-            groups[4].items.push({ t: '연결송수관설비', d: '지하층(또는 5층 이상 연면적 기준) 확인' });
-          }
-          if (hasB || floors >= 11) {
-            groups[4].items.push({ t: '무선통신보조설비', d: `지하 ${bFloors}층·11층 이상·지하가 등` });
-          }
-          if (floors >= 11 || bFloors >= 3) {
-            groups[4].items.push({ t: '비상콘센트설비', d: '11층 이상 또는 지하 3층 이상' });
-          }
-        }
-
-        return groups.filter((g) => g.items.length > 0);
-      }
-
-      function renderFacilities() {
-        const groups = calculateFacilities();
-        el.facilityList.innerHTML = groups
-          .map(
-            (g) => `
-              <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-3">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-extrabold text-gray-900">${g.name}</span>
-                  <span class="text-[11px] font-bold text-gray-500">${g.items.length}개</span>
-                </div>
-                <div class="space-y-1.5">
-                  ${g.items
-                    .map(
-                      (item) => `
-                        <div class="bg-white border border-gray-200 rounded-lg px-3 py-2">
-                          <div class="text-[12.5px] font-bold text-gray-900">${escapeHtml(item.t)}</div>
-                          <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(item.d)}</div>
-                        </div>
-                      `
-                    )
-                    .join('')}
-                </div>
-              </div>
-            `
+      if (!item.buildingName && !item.targetType) return;
+      recentList = recentList.filter(
+        (x) =>
+          !(
+            x.buildingName === item.buildingName &&
+            x.targetType === item.targetType &&
+            x.permitDate === item.permitDate &&
+            x.areaOrLength === item.areaOrLength
           )
-          .join('');
+      );
+      recentList.unshift(item);
+      recentList = recentList.slice(0, 8);
+      saveRecent();
+      renderRecent();
+    }
+
+    function renderRecent() {
+      const wrap = document.getElementById('recentList');
+      if (!recentList.length) {
+        wrap.innerHTML = '<span class="recent-empty">저장된 검색 내역이 없습니다. (요약복사 또는 입력 후 자동 저장)</span>';
+        return;
+      }
+      wrap.innerHTML = recentList.map((item, idx) => {
+        const isTunnel = item.targetType === '지하구';
+        const dim = isTunnel ? `${item.areaOrLength}m` : `${item.areaOrLength}㎡`;
+        const title = item.buildingName ? `${item.buildingName} · ${item.targetType}` : item.targetType;
+        return `<button type="button" class="recent-chip" data-recent-idx="${idx}">${escapeHtml(title)} (${dim})</button>`;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function computeFacilities() {
+      const isTunnel = state.targetType === '지하구';
+      const val = Number(state.areaOrLength) || 0;
+      const above = Number(state.aboveFloors) || 1;
+      const hasBase = !isTunnel && state.hasBasement;
+
+      const ext = [{ name: '소화기구', desc: '연면적 33㎡ 이상 (최신 기준 소급 확인)' }];
+      if (state.targetType === '발전시설') {
+        ext.push({ name: '물분무등소화설비(ESS/변전실 확인)', desc: '발전시설·전기실·전기저장시설 특화' });
+      }
+      if (!isTunnel && (val >= 1500 || above >= 6)) {
+        ext.push({ name: '옥내소화전설비', desc: '연면적 3,000㎡(특정용도 1,500㎡) 이상 또는 6층 이상' });
+      }
+      if (!isTunnel && above >= 6) {
+        ext.push({ name: '스프링클러설비', desc: '6층 이상 모든 층 설치 대상(최신 규정 소급 확인)' });
+      }
+      if (isTunnel && val >= 500) {
+        ext.push({ name: '연결살수설비 / 자동소화장치(지하구)', desc: '지하구 길이 500m 이상 기준 확인' });
       }
 
-      function compareDateStr(permitDateStr, revDateStr) {
-        const p = (permitDateStr || '2018-06-01').replace(/-/g, '');
-        const r = revDateStr.replace(/\./g, '');
-        // 시행일 <= 허가일 이면 허가 시 적용, 이후면 이후 개정(소급확인)
-        return r <= p;
+      const alarm = [{ name: '자동화재탐지설비', desc: isTunnel ? '지하구 전 구간 감지기·수신기 확인' : '용도·연면적 기준에 따른 감지기·발신기 설치' }];
+      if (!isTunnel && val >= 3500) {
+        alarm.push({ name: '비상방송설비', desc: '연면적 3,500㎡ 이상 또는 11층 이상' });
       }
 
-      function renderHistory() {
-        const enriched = REVISIONS.map((rev) => ({
-          ...rev,
-          applied: compareDateStr(state.permitDate, rev.date),
-        }));
+      const evac = [{ name: '유도등 및 유도표지', desc: '피난구·통로 유도등 및 예비전원 확보' }];
+      const act = [];
+      if (isTunnel || hasBase || above >= 11) {
+        act.push({ name: '무선통신보조설비', desc: '지하층·11층 이상·지하구 등' });
+      }
+      if (!isTunnel && val >= 5000) {
+        act.push({ name: '상수도소화용수설비', desc: '연면적 5,000㎡ 이상 대지 내 소화전 확보' });
+      }
 
-        const appliedCount = enriched.filter((r) => r.applied).length;
-        const afterCount = enriched.length - appliedCount;
-        el.countApplied.textContent = `${appliedCount}건`;
-        el.countAfter.textContent = `${afterCount}건`;
+      return [
+        { title: '소화설비', items: ext },
+        { title: '경보설비', items: alarm },
+        { title: '피난구조설비', items: evac },
+        ...(act.length ? [{ title: '소화활동·용수설비', items: act }] : [])
+      ];
+    }
 
-        // 필터 버튼 스타일 활성화
-        const activeFilter = state.historyFilter || 'ALL';
-        el.historyFilterGroup.querySelectorAll('[data-history-filter]').forEach((btn) => {
-          const isAct = btn.dataset.historyFilter === activeFilter;
-          btn.disabled = false;
-          btn.className = `px-3 py-1.5 rounded-full border text-xs font-bold transition ${isAct ? 'chip-dark-active' : 'chip-idle'}`;
-          btn.setAttribute('aria-pressed', String(isAct));
-        });
+    function renderHeaderBadges() {
+      const isTunnel = state.targetType === '지하구';
+      const dim = isTunnel ? `${state.areaOrLength || 0}m` : `${state.areaOrLength || 0}㎡`;
+      const badges = [];
+      if (state.buildingName.trim()) {
+        badges.push(`<span class="badge">${escapeHtml(state.buildingName.trim())}</span>`);
+      }
+      badges.push(`<span class="badge">허가일: ${state.permitDate || '-'}</span>`);
+      badges.push(`<span class="badge blue">${escapeHtml(state.targetType)} (${dim})</span>`);
+      document.getElementById('headerBadges').innerHTML = badges.join('');
+    }
 
-        const filtered = enriched.filter((r) => {
-          if (activeFilter === 'ALL') return true;
-          if (activeFilter === 'APPLIED') return r.applied;
-          if (activeFilter === 'AFTER') return !r.applied;
-          return r.cat === activeFilter;
-        });
+    function renderForm() {
+      const isTunnel = state.targetType === '지하구';
+      document.getElementById('buildingName').value = state.buildingName;
+      document.getElementById('permitDate').value = state.permitDate;
+      document.getElementById('targetType').value = state.targetType;
+      document.getElementById('areaInput').value = state.areaOrLength;
+      document.getElementById('aboveFloors').value = state.aboveFloors;
+      document.getElementById('hasBasement').checked = Boolean(state.hasBasement);
+      document.getElementById('basementFloors').value = state.basementFloors;
 
-        if (!filtered.length) {
-          el.historyList.innerHTML = `<div class="text-center text-xs text-gray-400 py-6 border border-dashed border-gray-200 rounded-xl">선택한 조건에 해당하는 개정사항이 없습니다.</div>`;
-          return;
-        }
+      document.getElementById('areaLabel').textContent = isTunnel ? '지하구 길이 (m)' : '연면적 (㎡)';
+      document.getElementById('areaUnit').textContent = isTunnel ? 'm' : '㎡';
+      document.getElementById('aboveFloorsWrap').classList.toggle('hidden', isTunnel);
+      document.getElementById('basementRow').classList.toggle('hidden', isTunnel);
+      document.getElementById('basementFloorsWrap').classList.toggle('hidden', isTunnel || !state.hasBasement);
+    }
 
-        el.historyList.innerHTML = filtered
-          .map(
-            (r) => `
-              <div class="rounded-xl border ${r.applied ? 'border-emerald-200 bg-emerald-50/30' : 'border-amber-200 bg-amber-50/30'} p-3">
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-xs font-extrabold text-gray-900">${r.date}</span>
-                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">${r.cat}</span>
-                  </div>
-                  <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${r.applied ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                    ${r.applied ? '허가 시 적용' : '이후 개정 (소급확인)'}
-                  </span>
+    function renderFacilities() {
+      const groups = computeFacilities();
+      document.getElementById('facilityContainer').innerHTML = groups.map((g) => `
+        <div class="facility-group">
+          <div class="group-head">
+            <span>${g.title}</span>
+            <span>${g.items.length}개</span>
+          </div>
+          ${g.items.map((it) => `
+            <div class="facility-item">
+              <div class="facility-name">${it.name}</div>
+              <div class="facility-desc">${it.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function renderHistory() {
+      const permit = state.permitDate || '2099-12-31';
+      let appliedCount = 0;
+      let afterCount = 0;
+
+      const enriched = HISTORY_DATA.map((h) => {
+        const applied = h.date <= permit;
+        if (applied) appliedCount++;
+        else afterCount++;
+        return { ...h, applied };
+      });
+
+      document.getElementById('appliedCount').textContent = `${appliedCount}건`;
+      document.getElementById('afterCount').textContent = `${afterCount}건`;
+
+      document.querySelectorAll('[data-history-filter]').forEach((btn) => {
+        const active = btn.dataset.historyFilter === state.historyFilter;
+        btn.disabled = false;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      const filtered = enriched.filter((h) => {
+        const f = state.historyFilter;
+        if (f === 'ALL') return true;
+        if (f === 'APPLIED') return h.applied;
+        if (f === 'AFTER') return !h.applied;
+        return h.category === f;
+      });
+
+      const listEl = document.getElementById('historyList');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty-msg">선택한 조건에 해당하는 개정사항이 없습니다.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((h) => `
+        <div class="history-item">
+          <div class="history-top">
+            <div>
+              <span class="history-date">${h.date.replaceAll('-', '.')}</span>
+              <span class="tag tag-cat">${h.category}</span>
+            </div>
+            <span class="tag ${h.applied ? 'tag-applied' : 'tag-after'}">${h.applied ? '허가 시 적용' : '이후 개정 (소급확인)'}</span>
+          </div>
+          <div class="history-title">${h.title}</div>
+          <div class="history-desc">${h.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderChecklist() {
+      document.querySelectorAll('[data-checklist-filter]').forEach((btn) => {
+        const active = btn.dataset.checklistFilter === state.checklistFilter;
+        btn.disabled = false;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
+      const filtered = CHECKLIST_DATA.filter((item) => {
+        if (state.checklistFilter === 'ALL') return true;
+        return item.group === state.checklistFilter;
+      });
+
+      const container = document.getElementById('checklistContainer');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="empty-msg">해당 기준 항목이 없습니다.</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map((item) => {
+        const checked = Boolean(state.checks[item.id]);
+        const memo = state.memos[item.id] || '';
+        return `
+          <div class="check-item">
+            <div class="check-head">
+              <input type="checkbox" data-check-id="${item.id}" ${checked ? 'checked' : ''} />
+              <div style="flex:1">
+                <div>
+                  <span class="tag tag-cat">${item.law}</span>
+                  ${item.badge ? `<span class="tag tag-after">${item.badge}</span>` : ''}
                 </div>
-                <div class="text-[13px] font-bold text-gray-900">${escapeHtml(r.title)}</div>
-                <p class="text-[11.5px] text-gray-600 mt-0.5 leading-relaxed">${escapeHtml(r.desc)}</p>
+                <div class="check-title">${item.title}</div>
+                <div class="check-code">${item.code}</div>
               </div>
-            `
-          )
-          .join('');
-      }
+            </div>
+            <input type="text" class="check-memo" data-memo-id="${item.id}" value="${escapeHtml(memo)}" placeholder="현장 메모 입력..." />
+          </div>
+        `;
+      }).join('');
+    }
 
-      function renderChecklist() {
-        const activeFilter = state.checklistFilter || 'ALL';
-        el.checklistFilterGroup.querySelectorAll('[data-checklist-filter]').forEach((btn) => {
-          const isAct = btn.dataset.checklistFilter === activeFilter;
-          btn.disabled = false;
-          btn.className = `py-2 rounded-xl border text-xs font-bold transition ${isAct ? 'chip-fire-active' : 'chip-idle'}`;
-          btn.setAttribute('aria-pressed', String(isAct));
-        });
+    function renderAll() {
+      renderHeaderBadges();
+      renderForm();
+      renderRecent();
+      renderFacilities();
+      renderHistory();
+      renderChecklist();
+    }
 
-        const filtered = CHECKLIST_ITEMS.filter((item) => {
-          if (activeFilter === 'ALL') return true;
-          return item.group === activeFilter;
-        });
+    function init() {
+      const sel = document.getElementById('targetType');
+      sel.innerHTML = TARGET_TYPES.map((t) => `<option value="${t}">${t}</option>`).join('');
 
-        if (!filtered.length) {
-          el.checklistList.innerHTML = `<div class="text-center text-xs text-gray-400 py-6 border border-dashed border-gray-200 rounded-xl">해당 법령 기준 항목이 없습니다.</div>`;
-          return;
-        }
+      let debounceRecent;
+      const scheduleRecent = () => {
+        clearTimeout(debounceRecent);
+        debounceRecent = setTimeout(addRecentFromState, 700);
+      };
 
-        el.checklistList.innerHTML = filtered
-          .map((item) => {
-            const checked = Boolean(state.checks && state.checks[item.id]);
-            const memo = (state.memos && state.memos[item.id]) || '';
-            const badgeClass =
-              item.group === 'NFTC'
-                ? 'bg-slate-100 text-slate-700 border-slate-200'
-                : 'bg-rose-50 text-[#c8322b] border-rose-200';
-            return `
-              <div class="rounded-xl border ${checked ? 'border-emerald-300 bg-emerald-50/20' : 'border-gray-200 bg-white'} p-3 transition">
-                <label class="flex items-start gap-2.5 cursor-pointer">
-                  <input type="checkbox" data-check-id="${item.id}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#c8322b] rounded shrink-0" />
-                  <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${badgeClass}">${item.lawLabel}</span>
-                      ${item.tag ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">${escapeHtml(item.tag)}</span>` : ''}
-                    </div>
-                    <div class="text-[12.5px] font-bold text-gray-900 leading-snug ${checked ? 'line-through text-gray-400' : ''}">${escapeHtml(item.title)}</div>
-                    <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(item.code)}</div>
-                  </div>
-                </label>
-                <input type="text" data-memo-id="${item.id}" value="${escapeAttr(memo)}" placeholder="현장 메모 입력..." class="mt-2 w-full rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#c8322b]/20 focus:border-[#c8322b]" />
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      function renderAll() {
-        syncInputsFromState();
-        renderHeaderBadges();
-        renderRecentHistory();
-        renderFacilities();
-        renderHistory();
-        renderChecklist();
-      }
-
-      function buildSummaryText() {
-        const isDuct = state.targetType === '지하구';
-        const sizeLabel = isDuct ? `길이 ${Number(state.sizeValue || 0).toLocaleString()}m` : `연면적 ${Number(state.sizeValue || 0).toLocaleString()}㎡`;
-        const bText = isDuct ? '해당없음(지하구)' : state.hasBasement ? `지하 ${state.basementFloors}층` : '지하층 없음';
-        const checkedItems = CHECKLIST_ITEMS.filter((i) => state.checks && state.checks[i.id]);
-        const lines = [
-          `[소방·방화 규정 체크 요약]`,
-          state.buildingName ? `- 건물명: ${state.buildingName}` : null,
-          `- 건축허가일: ${state.permitDate}`,
-          `- 대상물: ${state.targetType} (${sizeLabel})`,
-          `- 층수: ${isDuct ? '-' : `지상 ${state.aboveFloors}층`} / ${bText}`,
-          `- 체크 완료: ${checkedItems.length}/${CHECKLIST_ITEMS.length}건`,
-        ].filter(Boolean);
-        return lines.join('\n');
-      }
-
-      function copyToClipboard(text) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('요약 내용이 복사되었습니다.');
-        } catch {
-          showToast('복사에 실패했습니다.');
-        }
-        document.body.removeChild(ta);
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function escapeAttr(str) {
-        return escapeHtml(str).replace(/'/g, '&#39;');
-      }
-
-      // 이벤트 바인딩
-      el.buildingName.addEventListener('input', (e) => {
+      document.getElementById('buildingName').addEventListener('input', (e) => {
         state.buildingName = e.target.value;
         saveState();
         renderHeaderBadges();
+        scheduleRecent();
       });
 
-      el.btnSaveHistory.addEventListener('click', () => {
-        pushRecentSearch('최근 검색 내역에 저장했습니다.');
-      });
-
-      el.btnClearHistory.addEventListener('click', () => {
-        recentHistory = [];
-        saveRecentToStorage();
-        renderRecentHistory();
-        showToast('최근 검색 내역을 비웠습니다.');
-      });
-
-      el.recentHistoryList.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-recent-idx]');
-        if (!btn) return;
-        const item = recentHistory[Number(btn.dataset.recentIdx)];
-        if (!item) return;
-        state.buildingName = item.buildingName || '';
-        state.targetType = item.targetType || '발전시설';
-        state.permitDate = item.permitDate || '2018-06-01';
-        state.sizeValue = item.sizeValue ?? 0;
-        state.aboveFloors = item.aboveFloors ?? 0;
-        state.hasBasement = Boolean(item.hasBasement);
-        state.basementFloors = item.basementFloors ?? 0;
-        saveState();
-        renderAll();
-        showToast('선택한 내역을 불러왔습니다.');
-      });
-
-      el.permitDate.addEventListener('change', (e) => {
+      document.getElementById('permitDate').addEventListener('change', (e) => {
         state.permitDate = e.target.value;
         saveState();
         renderHeaderBadges();
         renderHistory();
+        scheduleRecent();
       });
 
-      el.targetType.addEventListener('change', (e) => {
+      sel.addEventListener('change', (e) => {
         state.targetType = e.target.value;
         saveState();
-        syncInputsFromState();
-        renderHeaderBadges();
-        renderFacilities();
+        renderAll();
+        scheduleRecent();
       });
 
-      el.sizeInput.addEventListener('input', (e) => {
-        state.sizeValue = Number(e.target.value) || 0;
+      document.getElementById('areaInput').addEventListener('input', (e) => {
+        state.areaOrLength = e.target.value === '' ? '' : Number(e.target.value);
         saveState();
         renderHeaderBadges();
         renderFacilities();
+        scheduleRecent();
       });
 
-      el.aboveFloors.addEventListener('input', (e) => {
-        state.aboveFloors = Number(e.target.value) || 0;
+      document.getElementById('aboveFloors').addEventListener('input', (e) => {
+        state.aboveFloors = e.target.value === '' ? '' : Number(e.target.value);
         saveState();
         renderFacilities();
       });
 
-      el.hasBasement.addEventListener('change', (e) => {
+      document.getElementById('hasBasement').addEventListener('change', (e) => {
         state.hasBasement = e.target.checked;
-        if (!state.hasBasement) state.basementFloors = 0;
         saveState();
-        syncInputsFromState();
+        renderForm();
         renderFacilities();
       });
 
-      el.basementFloors.addEventListener('input', (e) => {
-        state.basementFloors = Number(e.target.value) || 0;
+      document.getElementById('basementFloors').addEventListener('input', (e) => {
+        state.basementFloors = e.target.value === '' ? '' : Number(e.target.value);
         saveState();
-        renderFacilities();
       });
 
-      el.historyFilterGroup.addEventListener('click', (e) => {
+      document.getElementById('recentList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-recent-idx]');
+        if (!btn) return;
+        const item = recentList[Number(btn.dataset.recentIdx)];
+        if (!item) return;
+        state.buildingName = item.buildingName;
+        state.permitDate = item.permitDate;
+        state.targetType = item.targetType;
+        state.areaOrLength = item.areaOrLength;
+        state.aboveFloors = item.aboveFloors;
+        state.hasBasement = item.hasBasement;
+        state.basementFloors = item.basementFloors;
+        saveState();
+        renderAll();
+        showToast('최근 검색 조건을 불러왔습니다.');
+      });
+
+      document.getElementById('btnClearRecent').addEventListener('click', () => {
+        recentList = [];
+        saveRecent();
+        renderRecent();
+        showToast('최근 검색 내역을 삭제했습니다.');
+      });
+
+      document.getElementById('historyFilterRow').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-history-filter]');
         if (!btn) return;
         state.historyFilter = btn.dataset.historyFilter;
@@ -799,7 +949,7 @@
         renderHistory();
       });
 
-      el.checklistFilterGroup.addEventListener('click', (e) => {
+      document.getElementById('checklistFilterRow').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-checklist-filter]');
         if (!btn) return;
         state.checklistFilter = btn.dataset.checklistFilter;
@@ -807,38 +957,52 @@
         renderChecklist();
       });
 
-      el.checklistList.addEventListener('change', (e) => {
-        if (e.target.dataset.checkId) {
-          state.checks = state.checks || {};
-          state.checks[e.target.dataset.checkId] = e.target.checked;
-          saveState();
-          renderChecklist();
-        }
+      document.getElementById('checklistContainer').addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-check-id]');
+        if (!cb) return;
+        state.checks[cb.dataset.checkId] = cb.checked;
+        saveState();
       });
 
-      el.checklistList.addEventListener('input', (e) => {
-        if (e.target.dataset.memoId) {
-          state.memos = state.memos || {};
-          state.memos[e.target.dataset.memoId] = e.target.value;
-          saveState();
-        }
+      document.getElementById('checklistContainer').addEventListener('input', (e) => {
+        const inp = e.target.closest('[data-memo-id]');
+        if (!inp) return;
+        state.memos[inp.dataset.memoId] = inp.value;
+        saveState();
       });
 
-      el.btnReset.addEventListener('click', () => {
-        state = structuredClone(DEFAULT_STATE);
+      document.getElementById('btnReset').addEventListener('click', () => {
+        if (!confirm('입력값과 체크 내역을 초기화할까요?')) return;
+        state = { ...DEFAULT_STATE, checks: {}, memos: {} };
         saveState();
         renderAll();
         showToast('초기화되었습니다.');
       });
 
-      el.btnCopy.addEventListener('click', () => {
-        pushRecentSearch();
-        copyToClipboard(buildSummaryText());
+      document.getElementById('btnCopy').addEventListener('click', async () => {
+        addRecentFromState();
+        const isTunnel = state.targetType === '지하구';
+        const dim = isTunnel ? `길이 ${state.areaOrLength || 0}m` : `연면적 ${state.areaOrLength || 0}㎡`;
+        const lines = [
+          `[소방·방화 규정 체크 요약]`,
+          state.buildingName.trim() ? `- 건물명: ${state.buildingName.trim()}` : null,
+          `- 건축허가일: ${state.permitDate}`,
+          `- 대상물: ${state.targetType} (${dim}${isTunnel ? '' : `, 지상 ${state.aboveFloors || 1}층${state.hasBasement ? `/지하 ${state.basementFloors || 1}층` : ''}`})`,
+          `- 산출 소방시설: ${computeFacilities().flatMap((g) => g.items.map((i) => i.name)).join(', ')}`
+        ].filter(Boolean);
+
+        try {
+          await navigator.clipboard.writeText(lines.join('\n'));
+          showToast('요약이 복사되었습니다.');
+        } catch {
+          showToast('복사에 실패했습니다.');
+        }
       });
 
-      initTargetSelect();
       renderAll();
-    })();
+    }
+
+    init();
   </script>
 </body>
 </html>
