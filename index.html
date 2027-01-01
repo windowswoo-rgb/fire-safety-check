@@ -58,10 +58,7 @@
       background: var(--danger);
       display: inline-block;
     }
-    .app-title {
-      font-weight: 700;
-      font-size: 16px;
-    }
+    .app-title { font-weight: 700; font-size: 16px; }
     .chip {
       font-size: 12px;
       padding: 3px 9px;
@@ -70,10 +67,7 @@
       color: var(--primary);
       font-weight: 600;
     }
-    .actions {
-      display: flex;
-      gap: 8px;
-    }
+    .actions { display: flex; gap: 8px; }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -96,6 +90,12 @@
       color: #fff;
     }
     .btn-primary:hover { background: #991b1b; }
+    .btn-blue {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-blue:hover { background: #1e40af; }
     .container {
       max-width: 960px;
       margin: 18px auto 48px;
@@ -236,7 +236,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 680px;
+      max-width: 740px;
       max-height: 88vh;
       overflow: auto;
       background: #fff;
@@ -257,6 +257,33 @@
       display: grid;
       gap: 10px;
       font-size: 14px;
+    }
+    .evidence-viewer {
+      display: none;
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 16px;
+      display: none;
+      gap: 10px;
+    }
+    .evidence-viewer.open { display: grid; }
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
+      font-size: 13px;
+    }
+    .evidence-cell {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .facility-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .modal-actions {
       display: flex;
@@ -283,6 +310,29 @@
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .container, .toast, .modal-head button, .modal-actions { display: none !important; }
+      .modal-backdrop, .modal-backdrop.open {
+        position: static;
+        display: block;
+        background: none;
+        padding: 0;
+      }
+      .modal {
+        max-width: 100%;
+        max-height: none;
+        border: none;
+        padding: 0;
+      }
+      #modalBody > :not(#evidenceViewer) { display: none !important; }
+      #evidenceViewer, #evidenceViewer.open {
+        display: grid !important;
+        border: 1px solid #94a3b8;
+        background: #fff;
+      }
     }
   </style>
 </head>
@@ -331,13 +381,13 @@
           <strong id="bundleEraLabel">구간 로딩 중...</strong>
           <div id="bundleNote" style="color: var(--muted);"></div>
         </div>
-        <button type="button" class="btn" id="btnOpenBundleModal">구간 PDF·증빙 모달</button>
+        <button type="button" class="btn" id="btnOpenBundleModal">구간 증빙 보기</button>
       </div>
     </section>
 
     <section class="card">
       <p style="margin: 0 0 12px; color: var(--muted); font-size: 13px;">
-        '전문 보기' 단추나 카드를 누르면 전문·후속 재개정 이력 및 법제처 링크와 구간 PDF 버튼이 열립니다.
+        '전문 보기' 단추나 카드를 누르면 연혁 상세, 법제처 링크, 구간 증빙 뷰어 및 PDF 저장(인쇄)이 열립니다.
       </p>
 
       <div class="stats">
@@ -373,9 +423,10 @@
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" id="btnCopyDetail">내용 복사</button>
+        <button type="button" class="btn btn-blue" id="btnToggleEvidence">구간 증빙 뷰어</button>
+        <button type="button" class="btn" id="btnPrintEvidence">PDF 저장(인쇄)</button>
         <a class="btn" id="btnLawSearch" href="https://www.law.go.kr" target="_blank" rel="noopener">연혁법령 검색</a>
         <a class="btn" id="btnLawHistory" href="https://www.law.go.kr" target="_blank" rel="noopener">현행 기준</a>
-        <a class="btn" id="btnBundlePdf" href="#" target="_blank" rel="noopener">구간 PDF 보기</a>
       </div>
     </div>
   </div>
@@ -446,8 +497,8 @@
         era_label: '구 소방법·기술기준 구간 (~2004-05-29)',
         from_date: '1900-01-01',
         to_date: '2004-05-29',
-        pdf_url: '',
-        note: '호기별 초기 허가일 기준 구 소방법·소방기술기준 대조용 (PDF 업로드 전)',
+        pdf_url: 'https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=%EC%86%8C%EB%B0%A9%EA%B8%B0%EC%88%A0%EA%B8%B0%EC%A4%80',
+        note: '구 소방법·소방기술기준 연혁 조회 연결',
         facilities: ['소화기구', '옥내소화전설비', '비상방송설비', '무창층 확인']
       },
       {
@@ -455,8 +506,8 @@
         era_label: '화재안전기준(NFSC) 구간 (2004-05-30 ~ 2022-11-30)',
         from_date: '2004-05-30',
         to_date: '2022-11-30',
-        pdf_url: '',
-        note: '2018-01-27 스프링클러 층수 확대 전후 및 무창층 특례 확인용 (PDF 업로드 전)',
+        pdf_url: 'https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=%ED%99%94%EC%9E%AC%EC%95%88%EC%A0%84%EA%B8%B0%EC%A4%80',
+        note: 'NFSC 구간 법령·연혁 조회 연결',
         facilities: ['스프링클러설비', '자동화재탐지설비', '무선통신보조설비']
       },
       {
@@ -464,8 +515,8 @@
         era_label: 'NFPC/NFTC 및 시행령 별표 구간 (2022-12-01~)',
         from_date: '2022-12-01',
         to_date: '2099-12-31',
-        pdf_url: '',
-        note: '분법 이후 현행 별표 2·4·5 및 발전시설 ESS·변전실 기준 대조용 (PDF 업로드 전)',
+        pdf_url: 'https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=%ED%99%94%EC%9E%AC%EC%95%88%EC%A0%84%EC%84%B1%EB%8A%A5%EA%B8%B0%EC%A4%80',
+        note: '분법 이후 현행 기준·별표 조회 연결',
         facilities: ['물분무등소화설비', '연결살수설비', '유도등 및 유도표지']
       }
     ];
@@ -476,8 +527,20 @@
       usage: '업무시설 (1800㎡)',
       filter: 'all',
       bundles: FALLBACK_BUNDLES,
-      activeItem: null
+      bundleSource: '기본 폴백 메타데이터',
+      bundleGeneratedAt: '-',
+      activeItem: null,
+      evidenceOpen: false
     };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
 
     function showToast(message) {
       const toast = document.getElementById('toast');
@@ -494,9 +557,11 @@
         const json = await res.json();
         if (Array.isArray(json.bundles) && json.bundles.length) {
           state.bundles = json.bundles;
+          state.bundleSource = json.source || '국가법령정보센터(DRF)';
+          state.bundleGeneratedAt = json.generated_at || '-';
           renderBundleBanner();
           if (document.getElementById('historyModal').classList.contains('open')) {
-            syncBundlePdfButton(state.permitDate);
+            openHistoryModal(state.activeItem?.id || HISTORY_ITEMS[0].id, state.evidenceOpen);
           }
         }
       } catch {
@@ -512,21 +577,10 @@
       );
     }
 
-    function syncBundlePdfButton(permitDate) {
-      const btn = document.getElementById('btnBundlePdf');
-      if (!btn) return;
-      const bundle = pickBundleByPermitDate(permitDate);
-      const hasPdf = Boolean(bundle && bundle.pdf_url && bundle.pdf_url.trim());
-      btn.href = hasPdf ? bundle.pdf_url.trim() : '#';
-      btn.textContent = `구간 PDF 보기 (${bundle.id.toUpperCase()})`;
-      btn.dataset.eraLabel = bundle.era_label || '해당 구간';
-      btn.setAttribute('aria-disabled', hasPdf ? 'false' : 'true');
-    }
-
     function renderBundleBanner() {
       const bundle = pickBundleByPermitDate(state.permitDate);
       document.getElementById('bundleEraLabel').textContent = bundle.era_label;
-      document.getElementById('bundleNote').textContent = bundle.note || '';
+      document.getElementById('bundleNote').textContent = `${bundle.note || ''} · 출처: ${state.bundleSource}`;
     }
 
     function isRetrospective(itemDate, permitDate) {
@@ -563,19 +617,19 @@
       listEl.innerHTML = filtered.map((item) => {
         const retro = isRetrospective(item.date, state.permitDate);
         return `
-          <article class="item" data-id="${item.id}">
+          <article class="item" data-id="${escapeHtml(item.id)}">
             <div>
               <div class="item-meta">
-                <strong>${item.date.replaceAll('-', '.')}</strong>
-                <span class="tag">${item.category}</span>
+                <strong>${escapeHtml(item.date.replaceAll('-', '.'))}</strong>
+                <span class="tag">${escapeHtml(item.category)}</span>
                 <span class="${retro ? 'badge-retro' : 'badge-applied'}">
                   ${retro ? '이후 개정 (소급확인)' : '허가 시 적용'}
                 </span>
               </div>
-              <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">${item.title}</div>
-              <div style="color: var(--muted); font-size: 14px;">${item.summary}</div>
+              <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">${escapeHtml(item.title)}</div>
+              <div style="color: var(--muted); font-size: 14px;">${escapeHtml(item.summary)}</div>
             </div>
-            <button type="button" class="btn btn-detail" data-open-id="${item.id}">전문 보기</button>
+            <button type="button" class="btn btn-detail" data-open-id="${escapeHtml(item.id)}">전문 보기</button>
           </article>
         `;
       }).join('');
@@ -583,39 +637,74 @@
       listEl.querySelectorAll('[data-open-id]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          openHistoryModal(btn.dataset.openId);
+          openHistoryModal(btn.dataset.openId, false);
         });
       });
     }
 
-    function openHistoryModal(itemId) {
+    function buildEvidenceViewerHtml(item, bundle, retro) {
+      const facilities = Array.isArray(bundle.facilities) && bundle.facilities.length
+        ? bundle.facilities.map((f) => `<span class="tag">${escapeHtml(f)}</span>`).join('')
+        : '<span class="tag">별표·기준 대조 필요</span>';
+
+      return `
+        <section class="evidence-viewer ${state.evidenceOpen ? 'open' : ''}" id="evidenceViewer">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:15px;">구간 증빙 시트 (PDF 저장용)</strong>
+            <span class="chip">${escapeHtml(bundle.id.toUpperCase())}</span>
+          </div>
+          <div class="evidence-grid">
+            <div class="evidence-cell"><strong>대상물</strong><br/>${escapeHtml(state.buildingName)} (${escapeHtml(state.usage)})</div>
+            <div class="evidence-cell"><strong>건축허가일</strong><br/>${escapeHtml(state.permitDate)}</div>
+            <div class="evidence-cell"><strong>적용 구간</strong><br/>${escapeHtml(bundle.era_label)} (${escapeHtml(bundle.from_date)} ~ ${escapeHtml(bundle.to_date)})</div>
+            <div class="evidence-cell"><strong>소급 판정</strong><br/>${retro ? '허가일 이후 개정 · 소급확인 필요' : '허가 시 적용 기준'}</div>
+            <div class="evidence-cell"><strong>DRF 출처</strong><br/>${escapeHtml(state.bundleSource)}</div>
+            <div class="evidence-cell"><strong>번들 기준일</strong><br/>${escapeHtml(state.bundleGeneratedAt)}</div>
+          </div>
+          <div>
+            <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px;">구간 주요 설비</div>
+            <div class="facility-list">${facilities}</div>
+          </div>
+          <div style="font-size:13px; color:var(--muted);">
+            <strong>검토 메모:</strong> ${escapeHtml(item.detail)}<br/>
+            <strong>구간 메모:</strong> ${escapeHtml(bundle.note || '-')}
+          </div>
+        </section>
+      `;
+    }
+
+    function openHistoryModal(itemId, openEvidence = false) {
       const item = HISTORY_ITEMS.find((x) => x.id === itemId) || HISTORY_ITEMS[0];
       state.activeItem = item;
+      state.evidenceOpen = Boolean(openEvidence);
+
       const bundle = pickBundleByPermitDate(state.permitDate);
       const retro = isRetrospective(item.date, state.permitDate);
-      const facilities = Array.isArray(bundle.facilities) && bundle.facilities.length
-        ? bundle.facilities.join(', ')
-        : '별표·기준 대조 필요';
 
       document.getElementById('modalTitle').textContent = item.title;
       document.getElementById('modalBody').innerHTML = `
-        <div><strong>시행/개정일:</strong> ${item.date} (${retro ? '허가일 이후 개정 · 소급확인' : '허가 시 적용'})</div>
-        <div><strong>개요:</strong> ${item.summary}</div>
-        <div><strong>검토 메모:</strong> ${item.detail}</div>
-        <div><strong>매칭 구간:</strong> ${bundle.era_label}</div>
-        <div><strong>구간 메모:</strong> ${bundle.note || '-'}</div>
-        <div><strong>주요 설비:</strong> ${facilities}</div>
+        <div><strong>시행/개정일:</strong> ${escapeHtml(item.date)} (${retro ? '허가일 이후 개정 · 소급확인' : '허가 시 적용'})</div>
+        <div><strong>개요:</strong> ${escapeHtml(item.summary)}</div>
+        <div><strong>검토 메모:</strong> ${escapeHtml(item.detail)}</div>
+        <div><strong>매칭 구간:</strong> ${escapeHtml(bundle.era_label)}</div>
+        <div><strong>DRF 메타:</strong> ${escapeHtml(state.bundleSource)} (기준일: ${escapeHtml(state.bundleGeneratedAt)})</div>
+        ${buildEvidenceViewerHtml(item, bundle, retro)}
       `;
 
       const encoded = encodeURIComponent(item.query);
-      document.getElementById('btnLawSearch').href = `https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=0&ancYnChk=0&search=${encoded}`;
-      document.getElementById('btnLawHistory').href = `https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=${encoded}`;
+      const bundleUrl = (bundle.pdf_url && bundle.pdf_url.trim())
+        ? bundle.pdf_url.trim()
+        : `https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=${encoded}`;
 
-      syncBundlePdfButton(state.permitDate);
+      document.getElementById('btnLawSearch').href = bundleUrl;
+      document.getElementById('btnLawHistory').href = `https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=${encoded}`;
+      document.getElementById('btnToggleEvidence').textContent = state.evidenceOpen ? '증빙 뷰어 접기' : '구간 증빙 뷰어';
+
       document.getElementById('historyModal').classList.add('open');
     }
 
     function closeHistoryModal() {
+      state.evidenceOpen = false;
       document.getElementById('historyModal').classList.remove('open');
     }
 
@@ -670,7 +759,17 @@
         copyText(text, '요약 내용을 복사했습니다.');
       });
       document.getElementById('btnOpenBundleModal').addEventListener('click', () => {
-        openHistoryModal(HISTORY_ITEMS[0].id);
+        openHistoryModal(HISTORY_ITEMS[0].id, true);
+      });
+      document.getElementById('btnToggleEvidence').addEventListener('click', () => {
+        const itemId = state.activeItem?.id || HISTORY_ITEMS[0].id;
+        openHistoryModal(itemId, !state.evidenceOpen);
+      });
+      document.getElementById('btnPrintEvidence').addEventListener('click', () => {
+        if (!state.evidenceOpen) {
+          openHistoryModal(state.activeItem?.id || HISTORY_ITEMS[0].id, true);
+        }
+        window.print();
       });
       document.getElementById('btnCloseModal').addEventListener('click', closeHistoryModal);
       document.getElementById('historyModal').addEventListener('click', (e) => {
@@ -679,16 +778,8 @@
       document.getElementById('btnCopyDetail').addEventListener('click', () => {
         if (!state.activeItem) return;
         const bundle = pickBundleByPermitDate(state.permitDate);
-        const text = `${state.activeItem.title} (${state.activeItem.date}) - ${bundle.era_label}\n${state.activeItem.summary}`;
+        const text = `${state.activeItem.title} (${state.activeItem.date}) - ${bundle.era_label}\n${state.activeItem.summary}\n출처: ${state.bundleSource}`;
         copyText(text, '상세 내용을 복사했습니다.');
-      });
-      document.getElementById('btnBundlePdf').addEventListener('click', (e) => {
-        const href = e.currentTarget.getAttribute('href');
-        if (!href || href === '#') {
-          e.preventDefault();
-          const label = e.currentTarget.dataset.eraLabel || '해당 구간';
-          showToast(`${label} PDF가 아직 업로드되지 않았습니다.`);
-        }
       });
     }
 
