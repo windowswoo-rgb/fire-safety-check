@@ -35,12 +35,7 @@
       line-height: 1.45;
     }
 
-    .app {
-      max-width: 520px;
-      margin: 0 auto;
-      min-height: 100vh;
-      padding: 0 12px 48px;
-    }
+    .app { max-width: 520px; margin: 0 auto; min-height: 100vh; padding: 0 12px 48px; }
 
     .header {
       position: sticky;
@@ -52,27 +47,9 @@
       margin: 0 -12px 12px;
       padding: 12px 14px;
     }
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.02em;
-    }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--primary);
-      display: inline-block;
-    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); display: inline-block; }
     .header-actions { display: flex; gap: 6px; }
     .btn {
       border: 1px solid var(--border);
@@ -84,26 +61,11 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
+    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 8px; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:active { background: var(--primary-dark); }
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #f3f4f6;
-      color: #374151;
-    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; color: #374151; }
     .badge.blue { background: var(--blue-bg); color: var(--blue-text); }
 
     .card {
@@ -119,17 +81,8 @@
 
     .field { margin-bottom: 10px; }
     .field:last-child { margin-bottom: 0; }
-    .label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: #374151;
-    }
-    input[type="text"],
-    input[type="date"],
-    input[type="number"],
-    select {
+    .label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #374151; }
+    input[type="text"], input[type="date"], input[type="number"], select {
       width: 100%;
       height: 40px;
       border: 1px solid var(--border);
@@ -141,23 +94,10 @@
       outline: none;
     }
     input:focus, select:focus { border-color: var(--primary); }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .input-unit { position: relative; }
     .input-unit input { padding-right: 48px; }
-    .unit-text {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-      pointer-events: none;
-    }
+    .unit-text { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--muted); font-weight: 600; pointer-events: none; }
     .toggle-box {
       display: flex;
       align-items: center;
@@ -173,232 +113,231 @@
       background: #fff;
     }
     .toggle-box input { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; }
-    .apply-row {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .apply-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 
-    .recent-wrap {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
-    .recent-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
+    .recent-wrap { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    .recent-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .recent-title { font-size: 12px; font-weight: 700; color: #374151; }
-    .btn-link {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 2px 4px;
-    }
+    .btn-link { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; padding: 2px 4px; }
     .recent-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .recent-chip {
-      border: 1px solid var(--border);
-      background: #f9fafb;
-      color: #1f2937;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .recent-chip { border: 1px solid var(--border); background: #f9fafb; color: #1f2937; border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 600; cursor: pointer; }
     .recent-chip:active { background: #e5e7eb; }
     .recent-empty { font-size: 11px; color: var(--muted); }
 
-    .facility-group {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 8px;
-      background: #fcfcfd;
-    }
+    .facility-group { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; background: #fcfcfd; }
     .facility-group:last-child { margin-bottom: 0; }
-    .group-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-    .facility-item {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 6px;
-    }
+    .group-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    .facility-item { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; }
     .facility-item:last-child { margin-bottom: 0; }
     .facility-name { font-size: 13px; font-weight: 700; }
     .facility-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .summary-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .summary-box {
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .summary-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .summary-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
     .count-green { color: var(--green-text); font-size: 14px; font-weight: 800; }
     .count-amber { color: var(--amber-text); font-size: 14px; font-weight: 800; }
 
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: #374151;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .chip-btn { border: 1px solid var(--border); background: #fff; color: #374151; border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .chip-btn.is-active { background: #111827; border-color: #111827; color: #fff; }
 
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 360px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-    .history-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      background: #fff;
-      cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.1s ease;
-    }
-    .history-item:hover { border-color: #9ca3af; }
-    .history-item:active { transform: scale(0.99); }
-    .history-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; padding-right: 2px; }
+    .history-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: #fff; }
+    .history-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
     .history-date { font-size: 12px; font-weight: 800; }
-    .tag {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
+    .tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
     .tag-cat { background: var(--blue-bg); color: var(--blue-text); }
     .tag-applied { background: var(--green-bg); color: var(--green-text); }
     .tag-after { background: var(--amber-bg); color: var(--amber-text); }
     .history-title { font-size: 13px; font-weight: 800; margin-bottom: 2px; }
     .history-desc { font-size: 12px; color: #4b5563; }
-    .history-more { font-size: 11px; color: var(--blue-text); font-weight: 700; margin-top: 6px; }
+    .history-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
 
-    .seg-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .seg-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: #374151;
-      border-radius: 10px;
-      padding: 8px 6px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .seg-btn { border: 1px solid var(--border); background: #fff; color: #374151; border-radius: 10px; padding: 8px 6px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .seg-btn.is-active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
-    .check-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 8px;
-      background: #fff;
-    }
+    .check-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; background: #fff; }
     .check-item:last-child { margin-bottom: 0; }
     .check-head { display: flex; align-items: flex-start; gap: 8px; }
-    .check-head input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin-top: 2px;
-      accent-color: var(--primary);
-      flex-shrink: 0;
-    }
+    .check-head input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
     .check-title { font-size: 13px; font-weight: 700; margin-top: 3px; }
     .check-code { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .check-memo { margin-top: 8px; height: 36px; font-size: 12px; background: #f9fafb; }
 
-    .empty-msg {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      padding: 20px 10px;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-    }
+    .empty-msg { text-align: center; font-size: 12px; color: var(--muted); padding: 20px 10px; border: 1px dashed var(--border); border-radius: 10px; }
     .hidden { display: none !important; }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.55);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 100;
-      padding: 12px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55); display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 12px; }
     .modal-backdrop.open { display: flex; }
-    .modal-sheet {
-      width: 100%;
-      max-width: 520px;
-      max-height: 84vh;
-      overflow-y: auto;
-      background: #fff;
-      border-radius: 18px 18px 14px 14px;
-      padding: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
+    .modal-sheet { width: 100%; max-width: 520px; max-height: 84vh; overflow-y: auto; background: #fff; border-radius: 18px 18px 14px 14px; padding: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22); }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
     .modal-title { margin: 4px 0 0; font-size: 16px; font-weight: 800; }
     .modal-section { margin-bottom: 12px; }
     .modal-label { font-size: 12px; font-weight: 800; color: #374151; margin-bottom: 4px; }
-    .modal-text {
-      font-size: 13px;
-      color: #1f2937;
-      white-space: pre-line;
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      border-radius:
+    .modal-text { font-size: 13px; color: #1f2937; white-space: pre-line; background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .modal-actions a { text-decoration: none; display: inline-flex; align-items: center; }
+
+    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #111827; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 120; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand"><span class="brand-dot"></span><span>소방·방화 규정 체크앱</span></div>
+        <div class="header-actions">
+          <button type="button" class="btn" id="btnReset">초기화</button>
+          <button type="button" class="btn btn-primary" id="btnCopy">요약복사</button>
+        </div>
+      </div>
+      <div class="badges" id="headerBadges"></div>
+    </header>
+
+    <section class="card">
+      <h2 class="card-title">1. 기본 정보 입력</h2>
+      <p class="card-sub">입력 후 '적용' 단추를 누르면 산출·연혁·체크리스트 및 최근 검색이 갱신됩니다.</p>
+
+      <div class="field">
+        <label class="label" for="buildingName">건물명 (선택)</label>
+        <input type="text" id="buildingName" placeholder="예: 거제 ○○빌딩, 서울 △△타워" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="permitDate">건축허가일 (시행일 비교 기준)</label>
+        <input type="date" id="permitDate" />
+      </div>
+
+      <div class="field">
+        <label class="label" for="targetType">특정소방대상물 (시행령 별표 2 전체 30종)</label>
+        <select id="targetType"></select>
+      </div>
+
+      <div class="grid-2 field" id="dimensionRow">
+        <div class="input-unit">
+          <label class="label" id="areaLabel" for="areaInput">연면적 (㎡)</label>
+          <input type="number" id="areaInput" min="0" step="1" placeholder="0" />
+          <span class="unit-text" id="areaUnit">㎡</span>
+        </div>
+        <div id="aboveFloorsWrap">
+          <label class="label" for="aboveFloors">지상 층수</label>
+          <input type="number" id="aboveFloors" min="1" step="1" placeholder="1" />
+        </div>
+      </div>
+
+      <div class="grid-2 field" id="basementRow">
+        <label class="toggle-box" for="hasBasement">
+          <input type="checkbox" id="hasBasement" />
+          <span>지하층 있음</span>
+        </label>
+        <div class="input-unit" id="basementFloorsWrap">
+          <input type="number" id="basementFloors" min="1" step="1" placeholder="1" />
+          <span class="unit-text">층</span>
+        </div>
+      </div>
+
+      <div class="grid-2 field" id="windowlessRow">
+        <label class="toggle-box" for="hasWindowlessFloor">
+          <input type="checkbox" id="hasWindowlessFloor" />
+          <span>특수사항 · 지상층 무창층</span>
+        </label>
+        <div class="input-unit" id="windowlessNoteWrap">
+          <input type="text" id="windowlessFloors" placeholder="예: 2~3층, 1,200㎡" />
+          <span class="unit-text">층/규모</span>
+        </div>
+      </div>
+
+      <div class="apply-row">
+        <button type="button" class="btn btn-primary" id="btnApplyInfo">적용</button>
+      </div>
+
+      <div class="recent-wrap">
+        <div class="recent-header">
+          <span class="recent-title">최근 검색 내역</span>
+          <button type="button" class="btn-link" id="btnClearRecent">전체 삭제</button>
+        </div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">2. 설치해야 할 소방시설 (자동 산출)</h2>
+      <p class="card-sub">최신 규정(소급적용 기준·무창층 특수사항 포함) 기반 의무 설치 대상 목록</p>
+      <div id="facilityContainer"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">3. 건축허가일 기준 주요 개정사항 연혁</h2>
+      <p class="card-sub">'전문 보기' 단추를 누르면 해당 일자 개정사항 전문을 볼 수 있습니다.</p>
+
+      <div class="summary-row">
+        <div class="summary-box"><span>허가 시 적용</span><span class="count-green" id="appliedCount">0건</span></div>
+        <div class="summary-box"><span>이후 개정 (소급확인)</span><span class="count-amber" id="afterCount">0건</span></div>
+      </div>
+
+      <div class="chip-row" id="historyFilterRow">
+        <button type="button" class="chip-btn is-active" data-history-filter="ALL">전체</button>
+        <button type="button" class="chip-btn" data-history-filter="APPLIED">적용됨</button>
+        <button type="button" class="chip-btn" data-history-filter="AFTER">이후 개정</button>
+        <button type="button" class="chip-btn" data-history-filter="소화설비">소화설비</button>
+        <button type="button" class="chip-btn" data-history-filter="경보설비">경보설비</button>
+        <button type="button" class="chip-btn" data-history-filter="피난·용수·활동">피난·용수·활동</button>
+      </div>
+
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">4. 기준 체크리스트</h2>
+      <p class="card-sub">NFPC/NFTC(화재안전기준) · 건축물의 피난·방화구조 등의 기준에 관한 규칙</p>
+
+      <div class="seg-row" id="checklistFilterRow">
+        <button type="button" class="seg-btn is-active" data-checklist-filter="ALL">전체</button>
+        <button type="button" class="seg-btn" data-checklist-filter="NFTC">NFPC/NFTC</button>
+        <button type="button" class="seg-btn" data-checklist-filter="BUILDING">피난·방화규칙</button>
+      </div>
+
+      <div id="checklistContainer"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="historyModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <div id="modalMeta"></div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+        </div>
+        <button type="button" class="btn" id="btnCloseModal">닫기</button>
+      </div>
+      <div class="modal-section">
+        <div class="modal-label">개정사항 전문 / 상세 기준</div>
+        <div class="modal-text" id="modalFullText"></div>
+      </div>
+      <div class="modal-section" id="modalSameDateWrap"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btnCopyDetail">전문 복사</button>
+        <a class="btn" id="btnLawSearch" href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const TARGET_TYPES = [
+      '공동주택', '근린생활시설', '문화 및 집회시설', '종교시설', '판매시설',
+      '운수시설', '의료시설', '교육연구시설', '노유자시설', '수련시설',
+      '운동시설', '업무시설', '숙박시설', '위락시설', '공장',
+      '창고시설', '위험물 저장 및 처리 시설', '항공기 및 자동차 관련 시설', '동물 및 식물 관련 시설', '자원순환 관련 시설',
+      '교정 및 군사시설', '방송통신시설', '발전시설', '묘지 관련 시설', '관광 휴게시설',
+      '장례시설', '지하가', '지하구', '문화재', '복합건축물'
+    ];
+
+    const HISTORY_DATA = [
+      { date: '2023-12-01', category: '소화설비', title: '자동소화장치(상업용)', desc: '판매시설(대규모점포) 입점 일반음식점·집단급식소 주방에 상업용 주방자동소화장치 의무화.', fullText: '판매시설 중 대규모점포에 입점한 일반음식점·집단급식소 조리실 기준이 정비되었습니다.\n\n[확인 포인트]\n- 조리설비 연동 차단 장치 상태 확인\n- 리모델링·용도변경 시 소급 적용 검토' },
+      { date: '2022-12-01', category: '소화설비', title: '스프링클러설비', desc: '소방시설법 분법 시행, 숙박시설(바닥면적 합계 600㎡ 이상) 모든 층 추가 및 랙식 창고 기준 정비.', fullText: '화재예방법·소방시설법 분법 시행에 따라 숙박시설 600㎡ 이상 스프링클러설비 및 랙식 창고 기준이 정비되었습니다.' },
+      { date: '2022-12-01', category: '소화설비', title: '간이스프링클러설비', desc: '연립·다세대주택(주택전용), 숙박시설(300㎡ 이상~600㎡ 미만) 설치 대상 추가.', fullText: '연립·다세대주택 및 숙박시설 300㎡ 이상 600㎡ 미만 구간에 간이스프링클러설비 적용 범위가 확대되었습니다.' },
+      { date: '2022-02-25', category: '소화설비', title: '소화기구·스프링클러(ESS)', desc: '발전시설 중 전기저장시설(ESS) 및 근생 조산원·산후조리원 설치 기준 신설.', fullText: '발전시설 내 전기저장시설(ESS) 및 근린
