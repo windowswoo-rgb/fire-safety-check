@@ -231,6 +231,39 @@
       display: grid;
       gap: 6px;
     }
+    .matrix-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    table.matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 640px;
+    }
+    table.matrix th, table.matrix td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.matrix th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-retro { background: var(--danger-soft); color: var(--danger); }
+    .status-ok { background: var(--ok-soft); color: var(--ok); }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -244,7 +277,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 740px;
+      max-width: 820px;
       max-height: 88vh;
       overflow: auto;
       background: #fff;
@@ -340,6 +373,8 @@
         border: 1px solid #94a3b8;
         background: #fff;
       }
+      .matrix-wrap { overflow: visible; }
+      table.matrix { min-width: 0; }
     }
   </style>
 </head>
@@ -394,7 +429,7 @@
 
     <section class="card">
       <p style="margin: 0 0 12px; color: var(--muted); font-size: 13px;">
-        '전문 보기' 단추나 카드를 누르면 허가일 당시 적용 기준, 연혁 상세, 구간 증빙 뷰어 및 PDF 저장(인쇄)이 열립니다.
+        '전문 보기' 단추나 카드를 누르면 전 소방시설 적용 규정 매트릭스, 허가일 당시 기준, 구간 증빙 뷰어 및 PDF 저장(인쇄)이 열립니다.
       </p>
 
       <div class="stats">
@@ -414,7 +449,9 @@
         <button type="button" class="filter-btn" data-filter="retro">이후 개정</button>
         <button type="button" class="filter-btn" data-filter="소화설비">소화설비</button>
         <button type="button" class="filter-btn" data-filter="경보설비">경보설비</button>
-        <button type="button" class="filter-btn" data-filter="피난·용수·활동">피난·용수·활동</button>
+        <button type="button" class="filter-btn" data-filter="피난구조설비">피난구조설비</button>
+        <button type="button" class="filter-btn" data-filter="소화용수설비">소화용수설비</button>
+        <button type="button" class="filter-btn" data-filter="소화활동설비">소화활동설비</button>
       </div>
 
       <div class="list" id="historyList"></div>
@@ -442,22 +479,41 @@
 
   <script>
     const HISTORY_ITEMS = [
+      // 소화설비
       {
-        id: 'auto-ext-shop',
-        date: '2023-12-01',
+        id: 'extinguisher',
+        date: '2017-01-28',
         category: '소화설비',
-        title: '자동소화장치(상업용)',
-        summary: '판매시설(대규모점포) 입점 일반음식점·집단급식소 주방에 상업용 주방자동소화장치 의무화.',
-        detail: '허가일 이후 개정된 주방자동소화장치 기준입니다. 실제 증축·용도변경·리모델링 시점의 소급 적용 여부를 확인하세요.',
-        query: '상업용 주방자동소화장치 화재안전기준'
+        title: '소화기구 및 자동소화장치',
+        baselineOld: '구 소방법·기술기준 소화기 비치 기준',
+        baselineCurrent: 'NFTC 101(소화기구) · NFTC 102(자동소화장치)',
+        retroCheck: '내용연수(10년) 경과 교체 및 상업용 주방자동소화장치 신설·리모델링 시 소급 확인',
+        summary: '소화기 비치 대상·능력단위 및 주거·상업용 자동소화장치 기준.',
+        detail: '허가일 이후 소화기 내용연수 제도 및 상업용 주방자동소화장치 기준이 반영됐습니다.',
+        query: '소화기구 및 자동소화장치의 화재안전성능기준'
+      },
+      {
+        id: 'indoor-hydrant',
+        date: '2022-12-01',
+        category: '소화설비',
+        title: '옥내소화전설비',
+        baselineOld: '구 소방법·기술기준 옥내소화전 방수량·수원 기준',
+        baselineCurrent: 'NFTC 102 · 시행령 별표 4',
+        retroCheck: '증축·용도변경·가압송수장치 교체 시 배관 구경·전원·감시제어반 대조',
+        summary: '옥내소화전 방수압·수원량·호스릴 및 비상전원 연계 기준.',
+        detail: '분법 이후 NFTC 102로 통합됐으며 기존 설비 개보수 시 경과규정을 확인하세요.',
+        query: '옥내소화전설비의 화재안전성능기준'
       },
       {
         id: 'sprinkler-nftc',
         date: '2022-12-01',
         category: '소화설비',
         title: '스프링클러설비',
-        summary: '소방시설법 분법 시행, 숙박시설(바닥면적 합계 600㎡ 이상) 모든 층 추가 및 랙식 창고 기준 정비.',
-        detail: 'NFSC에서 NFPC/NFTC 체계로 전환된 구간입니다. 건축허가일 당시 시행령 별표와 현재 별표 4를 대조하세요.',
+        baselineOld: '구 소방법·NFSC 103 스프링클러 기준',
+        baselineCurrent: 'NFTC 103 · 시행령 별표 4',
+        retroCheck: '2018-01-27 확대 대상 및 랙식 창고·전층 설치 기준 소급 여부 검토',
+        summary: '소방시설법 분법 시행, 숙박시설(600㎡ 이상) 모든 층 추가 및 랙식 창고 기준 정비.',
+        detail: '건축허가일 당시 시행령 별표와 현재 별표 4 및 헤드·배관 내진 기준을 대조하세요.',
         query: '스프링클러설비의 화재안전성능기준'
       },
       {
@@ -465,33 +521,181 @@
         date: '2022-12-01',
         category: '소화설비',
         title: '간이스프링클러설비',
+        baselineOld: 'NFSC 103의2 간이스프링클러 기준',
+        baselineCurrent: 'NFTC 103의2 · 시행령 별표 4',
+        retroCheck: '연립·다세대 및 숙박시설(300~600㎡) 용도변경·대수선 시 확인',
         summary: '연립·다세대주택(주택전용), 숙박시설(300㎡ 이상~600㎡ 미만) 설치 대상 추가.',
         detail: '허가일 기준 설치 면제/적용 여부 및 경과규정 확인이 필요한 항목입니다.',
-        query: '간이스프링클러설비 화재안전기준'
+        query: '간이스프링클러설비의 화재안전성능기준'
       },
+      {
+        id: 'water-spray-gas',
+        date: '2022-12-01',
+        category: '소화설비',
+        title: '물분무등소화설비 (물분무·포·CO₂·청정소화약제)',
+        baselineOld: 'NFSC 105·106·107·108 계통 기준',
+        baselineCurrent: 'NFTC 105·106·107·108 · NFPA 12/850 참고',
+        retroCheck: '발전시설·ESS·변전실·분진설비 방출제어 및 인명안전(폐지·사전배출) 확인',
+        summary: '발전시설·전기저장시설(ESS)·변전실 대상 소화설비 및 방화구획 검토.',
+        detail: '고압 CO₂ 적용 제한 및 분진폭발·정전기 위험과 함께 설계·유지기준을 검토하세요.',
+        query: '물분무등소화설비의 화재안전성능기준'
+      },
+      {
+        id: 'auto-ext-shop',
+        date: '2023-12-01',
+        category: '소화설비',
+        title: '자동소화장치(상업용)',
+        baselineOld: '주방배기덕트·후드 개별 확인',
+        baselineCurrent: 'NFTC 102 상업용 주방자동소화장치 기준',
+        retroCheck: '판매시설 입점 일반음식점·집단급식소 주방 신설·리모델링 시 확인',
+        summary: '판매시설(대규모점포) 입점 일반음식점·집단급식소 주방에 상업용 주방자동소화장치 의무화.',
+        detail: '허가일 이후 개정된 기준입니다. 실제 증축·용도변경·리모델링 시점의 소급 적용 여부를 확인하세요.',
+        query: '상업용 주방자동소화장치 화재안전기준'
+      },
+      {
+        id: 'outdoor-hydrant',
+        date: '2022-12-01',
+        category: '소화설비',
+        title: '옥외소화전설비',
+        baselineOld: '구 소방법·NFSC 109 옥외소화전 기준',
+        baselineCurrent: 'NFTC 109 · 부지 경계·방수압 기준',
+        retroCheck: '단지 내 건축물 증축 및 동선 변경 시 방수구역·동파방지 확인',
+        summary: '대지 내 건축물 외곽 방호용 옥외소화전 방수량·배치 기준.',
+        detail: '발전소·대형 사업장 내 옥외배관 개보수 시 수리계산 및 제어밸브 상태를 점검하세요.',
+        query: '옥외소화전설비의 화재안전성능기준'
+      },
+      // 경보설비
       {
         id: 'alarm-nftc',
         date: '2022-12-01',
         category: '경보설비',
         title: '자동화재탐지설비 및 시각경보기',
+        baselineOld: '구 소방법·NFSC 203 자탐설비 기준',
+        baselineCurrent: 'NFTC 203 · P형/R형 수신기·시각경보기 연동',
+        retroCheck: '수신기 증설·감지기 교체 시 경계구역·비상방송 연동 및 오경보 대책 확인',
         summary: '화재안전기준 분법 및 감지기·수신기 연동 기준 정비.',
         detail: '기존 설비 유지관리 및 증설 시 수신기 수용 용량과 경계구역 기준을 확인하세요.',
         query: '자동화재탐지설비 및 시각경보기의 화재안전성능기준'
       },
       {
-        id: 'water-spray-ess',
-        date: '2021-01-01',
-        category: '소화설비',
-        title: '물분무등소화설비 (ESS·변전실 확인)',
-        summary: '발전시설·전기저장시설(ESS)·변전실 대상 소화설비 및 방화구획 검토.',
-        detail: '발전설비 특수성 및 제조사/설계 기준, NFPA 850 등 참고 기준과 함께 검토하세요.',
-        query: '물분무등소화설비 화재안전기준'
+        id: 'emergency-broadcast',
+        date: '2022-12-01',
+        category: '경보설비',
+        title: '비상방송설비',
+        baselineOld: '구 소방법·NFSC 202 비상방송 기준',
+        baselineCurrent: 'NFTC 202 · 층별 우선경보·스피커 음압 기준',
+        retroCheck: '구획 변경·리모델링 시 음압 사각지대 및 자탐 연동 확인',
+        summary: '화재 시 층별·구역별 피난 유도 방송 및 자탐 연동 기준.',
+        detail: '대규모·고층·지하구 연계 구간의 방송 우선순위 및 예비전원 용량을 확인하세요.',
+        query: '비상방송설비의 화재안전성능기준'
+      },
+      {
+        id: 'gas-leak-alarm',
+        date: '2022-12-01',
+        category: '경보설비',
+        title: '가스누설경보기 및 단독경보형감지기',
+        baselineOld: 'NFSC 204·205 경보기 기준',
+        baselineCurrent: 'NFTC 204·205 · 차단장치 연동',
+        retroCheck: '연료·보일러·급식실 설비 변경 시 탐지부 설치 위치 확인',
+        summary: '가연성 가스 누설 감지 및 소규모 대상 단독경보형감지기 기준.',
+        detail: '설치 높이·차단밸브 연동 및 주기적 교정 상태를 점검하세요.',
+        query: '가스누설경보기 화재안전성능기준'
+      },
+      // 피난구조설비
+      {
+        id: 'exit-sign',
+        date: '2022-12-01',
+        category: '피난구조설비',
+        title: '유도등 및 유도표지',
+        baselineOld: '구 소방법·NFSC 303 유도등 기준',
+        baselineCurrent: 'NFTC 303 · 피난구·통로·객석유도등',
+        retroCheck: '칸막이·출입문 변경 시 시인성 및 비상전원 20/60분 기준 확인',
+        summary: '피난동선 안내용 유도등·유도표지 설치 위치 및 조명 기준.',
+        detail: '증축·용도변경으로 피난경로가 바뀐 경우 누락 개소를 우선 보완하세요.',
+        query: '유도등 및 유도표지의 화재안전성능기준'
+      },
+      {
+        id: 'escape-ladder-chute',
+        date: '2022-12-01',
+        category: '피난구조설비',
+        title: '피난기구 (완강기·구조대·미끄럼대 등)',
+        baselineOld: 'NFSC 301 피난기구 기준',
+        baselineCurrent: 'NFTC 301 · 층별 적응성 및 개구부 규격',
+        retroCheck: '창호·발코니 개조 시 피난기구 설치 가능 개구부 확보 여부 확인',
+        summary: '층별 피난기구 적응성 및 하향식 피난구·승강식 피난기 기준.',
+        detail: '노후 완강기 교체 및 하부 착지공간 장애물 여부를 확인하세요.',
+        query: '피난기구의 화재안전성능기준'
+      },
+      {
+        id: 'emergency-light',
+        date: '2022-12-01',
+        category: '피난구조설비',
+        title: '비상조명등 및 휴대용비상조명등',
+        baselineOld: 'NFSC 304 비상조명등 기준',
+        baselineCurrent: 'NFTC 304 · 조도·예비전원 기준',
+        retroCheck: '지하층·무창층 구획 변경 시 조도 확보 및 배터리 교체 이력 확인',
+        summary: '정전 시 피난통로·거실 조명 확보용 비상조명등 기준.',
+        detail: '지하구·지하주차장·복도 조명 연계 상태를 확인하세요.',
+        query: '비상조명등의 화재안전성능기준'
+      },
+      // 소화용수설비
+      {
+        id: 'fire-water-tank',
+        date: '2022-12-01',
+        category: '소화용수설비',
+        title: '상수도소화용수설비 및 소화수조·저수조',
+        baselineOld: 'NFSC 401 소화용수설비 기준',
+        baselineCurrent: 'NFTC 401 · 채수구·저수량 기준',
+        retroCheck: '연면적 증가 시 소요 수량 충족 여부 및 채수구 접근성 확인',
+        summary: '소방차 급수용 소화용수설비·저수조 용량 및 채수구 기준.',
+        detail: '발전시설·대형 건축물의 경우 방화수조 수위·동파방지·차량 진입로를 확인하세요.',
+        query: '상수도소화용수설비 및 소화수조·저수조의 화재안전성능기준'
+      },
+      // 소화활동설비
+      {
+        id: 'standpipe-hose',
+        date: '2022-12-01',
+        category: '소화활동설비',
+        title: '연결송수관설비 및 연결살수설비',
+        baselineOld: 'NFSC 502·503 기준',
+        baselineCurrent: 'NFTC 502·503 · 송수구·방수압 기준',
+        retroCheck: '고층·지하층 증축 시 송수구 표지·체크밸브·배수밸브 확인',
+        summary: '소방대 진입·진압용 연결송수관 및 지하가·창고 연결살수 기준.',
+        detail: '지하구·지하층 구간은 헤드 막힘 및 송수구 접근성을 함께 점검하세요.',
+        query: '연결송수관설비의 화재안전성능기준'
+      },
+      {
+        id: 'smoke-control',
+        date: '2022-12-01',
+        category: '소화활동설비',
+        title: '제연설비 및 특별피난계단 부속실 제연',
+        baselineOld: 'NFSC 501·501의2 기준',
+        baselineCurrent: 'NFTC 501·501의2 · 차압·배출량 기준',
+        retroCheck: '방화구획·댐퍼 변경 시 연동시험 및 차압 계측 확인',
+        summary: '화재 시 연기 제어 및 피난계단·부속실 가압 제연 기준.',
+        detail: '자동화재탐지설비·방화셔터 연동 시퀀스를 확인하세요.',
+        query: '제연설비의 화재안전성능기준'
+      },
+      {
+        id: 'wireless-comm',
+        date: '2022-12-01',
+        category: '소화활동설비',
+        title: '무선통신보조설비 및 연소방지설비',
+        baselineOld: 'NFSC 505·506 기준',
+        baselineCurrent: 'NFTC 505·506 · 지하층·전력구 연계',
+        retroCheck: '지하구·전력구·대심도 구간 증폭기·누설동축케이블 상태 확인',
+        summary: '지하층·터널·지하구 소방무선통신 보조 및 연소방지 기준.',
+        detail: '지하구 대상물에서는 법정 연소방지설비 및 통신 음영을 최우선으로 확인하세요.',
+        query: '무선통신보조설비의 화재안전성능기준'
       },
       {
         id: 'seismic-design',
         date: '2016-01-09',
-        category: '피난·용수·활동',
+        category: '소화활동설비',
         title: '소방시설 내진설계 기준',
+        baselineOld: '내진설계 의무화 이전 기준',
+        baselineCurrent: '「소방시설의 내진설계 기준」 (전 17조)',
+        retroCheck: '내진 대상 설비 신설·교체 시 지진분리장치·버팀대·행거 확인',
         summary: '지진가속도 계수 및 입상배관·가지배관·흔들림방지버팀대 적용 대상 확인.',
         detail: '신축·증축·대수선 및 특정 대상 설비의 내진설계 적용 시점을 확인하세요.',
         query: '소방시설의 내진설계 기준'
@@ -506,7 +710,7 @@
         to_date: '2004-05-29',
         pdf_url: 'https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=%EC%86%8C%EB%B0%A9%EA%B8%B0%EC%88%A0%EA%B8%B0%EC%A4%80',
         note: '구 소방법·소방기술기준 연혁 조회 연결',
-        facilities: ['소화기구', '옥내소화전설비', '비상방송설비', '무창층 확인']
+        facilities: ['소화기구', '옥내소화전설비', '자동화재탐지설비', '유도등', '무창층 확인']
       },
       {
         id: 'nfsc-era',
@@ -515,7 +719,7 @@
         to_date: '2022-11-30',
         pdf_url: 'https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=%ED%99%94%EC%9E%AC%EC%95%88%EC%A0%84%EA%B8%B0%EC%A4%80',
         note: 'NFSC 구간 법령·연혁 조회 연결',
-        facilities: ['스프링클러설비', '자동화재탐지설비', '무선통신보조설비']
+        facilities: ['스프링클러설비', '간이스프링클러', '자동화재탐지설비', '제연설비', '내진설계']
       },
       {
         id: 'nftc-era',
@@ -524,7 +728,7 @@
         to_date: '2099-12-31',
         pdf_url: 'https://www.law.go.kr/LSW/lsSc.do?menuId=1&query=%ED%99%94%EC%9E%AC%EC%95%88%EC%A0%84%EC%84%B1%EB%8A%A5%EA%B8%B0%EC%A4%80',
         note: '분법 이후 현행 기준·별표 조회 연결',
-        facilities: ['물분무등소화설비', '연결살수설비', '유도등 및 유도표지']
+        facilities: ['물분무등소화설비', '상업용 주방자동소화장치', '연결송수관', '무선통신보조설비']
       }
     ];
 
@@ -537,7 +741,7 @@
       bundleSource: '기본 폴백 메타데이터',
       bundleGeneratedAt: '-',
       activeItem: null,
-      evidenceOpen: false
+      evidenceOpen: true
     };
 
     function escapeHtml(value) {
@@ -588,19 +792,19 @@
       const d = permitDate || '2099-12-31';
       const usageNote = usage.includes('발전시설') || usage.includes('지하구')
         ? '특정소방대상물(발전시설·지하구) 별표 및 방화구획·연계설비 우선 대조'
-        : '건축허가일 당시 소방시설 시행령 별표·기준과 현재 별표 4/성능기준 경과규정 대조';
+        : '건축허가일 당시 소방시설 시행령 별표·기준과 현재 별표 4/NFTC 경과규정 대조';
 
       if (d <= '2004-05-29') {
         return {
           title: '구 소방법·소방기술기준 적용 시점 기준',
-          summary: '허가일 기준 구 소방법 체계가 적용되던 시점입니다. 2004-05-30 NFSC 전환 및 2022-12-01 분법 이후 소급·증축·용도변경 적용 여부를 함께 확인하세요.',
+          summary: '허가일 기준 구 소방법 체계가 적용되던 시점입니다. 2004-05-30 NFSC 전환 및 2022-12-01 분법 이후 소급·증축·용도변경 적용 여부를 전 설비에 대해 확인하세요.',
           check: usageNote
         };
       }
       if (d <= '2022-11-30') {
         return {
           title: '화재안전기준(NFSC) 적용 시점 기준',
-          summary: 'NFSC 체계가 적용되던 구간입니다. 2018-01-27 스프링클러 확대 전후 및 2022-12-01 NFTC 분법 경과규정을 확인하세요.',
+          summary: 'NFSC 체계가 적용되던 구간입니다. 2018-01-27 스프링클러 확대 전후 및 2022-12-01 NFTC 분법 경과규정을 전 설비에 대해 확인하세요.',
           check: usageNote
         };
       }
@@ -611,14 +815,19 @@
       };
     }
 
+    function isRetrospective(itemDate, permitDate) {
+      return Boolean(permitDate && itemDate > permitDate);
+    }
+
+    function getBaselineForPermit(item, permitDate) {
+      const retro = isRetrospective(item.date, permitDate);
+      return retro ? item.baselineOld : item.baselineCurrent;
+    }
+
     function renderBundleBanner() {
       const bundle = pickBundleByPermitDate(state.permitDate);
       document.getElementById('bundleEraLabel').textContent = bundle.era_label;
-      document.getElementById('bundleNote').textContent = `${bundle.note || ''} · 출처: ${state.bundleSource}`;
-    }
-
-    function isRetrospective(itemDate, permitDate) {
-      return Boolean(permitDate && itemDate > permitDate);
+      document.getElementById('bundleNote').textContent = `${bundle.note || ''} · 전 소방시설 ${HISTORY_ITEMS.length}종 매핑 · 출처: ${state.bundleSource}`;
     }
 
     function renderHeaderChips() {
@@ -650,6 +859,7 @@
 
       listEl.innerHTML = filtered.map((item) => {
         const retro = isRetrospective(item.date, state.permitDate);
+        const appliedRule = getBaselineForPermit(item, state.permitDate);
         return `
           <article class="item" data-id="${escapeHtml(item.id)}">
             <div>
@@ -661,7 +871,8 @@
                 </span>
               </div>
               <div style="font-weight: 700; font-size: 16px; margin-bottom: 4px;">${escapeHtml(item.title)}</div>
-              <div style="color: var(--muted); font-size: 14px;">${escapeHtml(item.summary)}</div>
+              <div style="font-size: 13px; margin-bottom: 4px;"><strong>당시 기준:</strong> ${escapeHtml(appliedRule)} · <strong>현행:</strong> ${escapeHtml(item.baselineCurrent)}</div>
+              <div style="color: var(--muted); font-size: 13px;">${escapeHtml(item.summary)}</div>
             </div>
             <button type="button" class="btn btn-detail" data-open-id="${escapeHtml(item.id)}">전문 보기</button>
           </article>
@@ -671,9 +882,25 @@
       listEl.querySelectorAll('[data-open-id]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          openHistoryModal(btn.dataset.openId, false);
+          openHistoryModal(btn.dataset.openId, true);
         });
       });
+    }
+
+    function buildMatrixRowsHtml() {
+      return HISTORY_ITEMS.map((item) => {
+        const retro = isRetrospective(item.date, state.permitDate);
+        const appliedRule = getBaselineForPermit(item, state.permitDate);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(item.title)}</strong><br/><span style="color:var(--muted);">${escapeHtml(item.category)}</span></td>
+            <td><span class="status-pill ${retro ? 'status-retro' : 'status-ok'}">${retro ? '소급확인' : '적용됨'}</span></td>
+            <td>${escapeHtml(appliedRule)}</td>
+            <td>${escapeHtml(item.baselineCurrent)}</td>
+            <td>${escapeHtml(item.retroCheck)}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function buildEvidenceViewerHtml(item, bundle, baseline, retro) {
@@ -684,14 +911,14 @@
       return `
         <section class="evidence-viewer ${state.evidenceOpen ? 'open' : ''}" id="evidenceViewer">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong style="font-size:15px;">구간 증빙 시트 (PDF 저장용)</strong>
+            <strong style="font-size:15px;">전 소방시설 적용 규정 증빙 시트 (PDF 저장용)</strong>
             <span class="chip">${escapeHtml(bundle.id.toUpperCase())}</span>
           </div>
           <div class="evidence-grid">
             <div class="evidence-cell"><strong>대상물</strong><br/>${escapeHtml(state.buildingName)} (${escapeHtml(state.usage)})</div>
             <div class="evidence-cell"><strong>건축허가일</strong><br/>${escapeHtml(state.permitDate)}</div>
             <div class="evidence-cell"><strong>적용 구간</strong><br/>${escapeHtml(bundle.era_label)} (${escapeHtml(bundle.from_date)} ~ ${escapeHtml(bundle.to_date)})</div>
-            <div class="evidence-cell"><strong>소급 판정</strong><br/>${retro ? '허가일 이후 개정 · 소급확인 필요' : '허가 시 적용 기준'}</div>
+            <div class="evidence-cell"><strong>선택 항목 판정</strong><br/>${retro ? '허가일 이후 개정 · 소급확인 필요' : '허가 시 적용 기준'}</div>
             <div class="evidence-cell"><strong>DRF 출처</strong><br/>${escapeHtml(state.bundleSource)}</div>
             <div class="evidence-cell"><strong>번들 기준일</strong><br/>${escapeHtml(state.bundleGeneratedAt)}</div>
           </div>
@@ -700,19 +927,33 @@
             ${escapeHtml(baseline.summary)}<br/>
             <span style="color:var(--muted);">${escapeHtml(baseline.check)}</span>
           </div>
+          <div class="matrix-wrap">
+            <table class="matrix">
+              <thead>
+                <tr>
+                  <th>설비 / 계통</th>
+                  <th>판정</th>
+                  <th>허가일 당시 기준</th>
+                  <th>현행 기준(NFTC·별표)</th>
+                  <th>소급·개보수 확인 포인트</th>
+                </tr>
+              </thead>
+              <tbody>${buildMatrixRowsHtml()}</tbody>
+            </table>
+          </div>
           <div>
             <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px;">구간 주요 설비</div>
             <div class="facility-list">${facilities}</div>
           </div>
           <div style="font-size:13px; color:var(--muted);">
-            <strong>검토 메모:</strong> ${escapeHtml(item.detail)}<br/>
+            <strong>선택 설비 메모:</strong> ${escapeHtml(item.detail)}<br/>
             <strong>구간 메모:</strong> ${escapeHtml(bundle.note || '-')}
           </div>
         </section>
       `;
     }
 
-    function openHistoryModal(itemId, openEvidence = false) {
+    function openHistoryModal(itemId, openEvidence = true) {
       const item = HISTORY_ITEMS.find((x) => x.id === itemId) || HISTORY_ITEMS[0];
       state.activeItem = item;
       state.evidenceOpen = Boolean(openEvidence);
@@ -720,6 +961,7 @@
       const bundle = pickBundleByPermitDate(state.permitDate);
       const baseline = getApplicableBaseline(state.permitDate, state.usage);
       const retro = isRetrospective(item.date, state.permitDate);
+      const appliedRule = getBaselineForPermit(item, state.permitDate);
 
       document.getElementById('modalTitle').textContent = item.title;
       document.getElementById('modalBody').innerHTML = `
@@ -728,11 +970,11 @@
           <div>${escapeHtml(baseline.summary)}</div>
           <div style="color:var(--muted); font-size:13px;">${escapeHtml(baseline.check)}</div>
         </div>
+        <div><strong>당시 적용 기준:</strong> ${escapeHtml(appliedRule)} · <strong>현행:</strong> ${escapeHtml(item.baselineCurrent)}</div>
         <div><strong>선택 항목 시행/개정일:</strong> ${escapeHtml(item.date)} (${retro ? '허가일 이후 개정 · 소급확인' : '허가 시 적용'})</div>
         <div><strong>개요:</strong> ${escapeHtml(item.summary)}</div>
         <div><strong>검토 메모:</strong> ${escapeHtml(item.detail)}</div>
         <div><strong>매칭 구간:</strong> ${escapeHtml(bundle.era_label)}</div>
-        <div><strong>DRF 메타:</strong> ${escapeHtml(state.bundleSource)} (기준일: ${escapeHtml(state.bundleGeneratedAt)})</div>
         ${buildEvidenceViewerHtml(item, bundle, baseline, retro)}
       `;
 
@@ -749,7 +991,6 @@
     }
 
     function closeHistoryModal() {
-      state.evidenceOpen = false;
       document.getElementById('historyModal').classList.remove('open');
     }
 
@@ -801,7 +1042,8 @@
       document.getElementById('btnCopySummary').addEventListener('click', () => {
         const bundle = pickBundleByPermitDate(state.permitDate);
         const baseline = getApplicableBaseline(state.permitDate, state.usage);
-        const text = `[${state.buildingName}] 허가일 ${state.permitDate} | ${state.usage} | ${baseline.title} | 구간: ${bundle.era_label}`;
+        const retroCount = HISTORY_ITEMS.filter((x) => isRetrospective(x.date, state.permitDate)).length;
+        const text = `[${state.buildingName}] 허가일 ${state.permitDate} | ${state.usage} | ${baseline.title} | 구간: ${bundle.era_label} | 소급확인 ${retroCount}/${HISTORY_ITEMS.length}건`;
         copyText(text, '요약 내용을 복사했습니다.');
       });
       document.getElementById('btnOpenBundleModal').addEventListener('click', () => {
@@ -823,10 +1065,15 @@
       });
       document.getElementById('btnCopyDetail').addEventListener('click', () => {
         if (!state.activeItem) return;
+        const item = state.activeItem;
         const bundle = pickBundleByPermitDate(state.permitDate);
         const baseline = getApplicableBaseline(state.permitDate, state.usage);
-        const text = `${state.activeItem.title} (${state.activeItem.date}) - ${baseline.title}\n${baseline.summary}\n${state.activeItem.summary}\n출처: ${state.bundleSource}`;
-        copyText(text, '상세 내용을 복사했습니다.');
+        const matrixLines = HISTORY_ITEMS.map((x) => {
+          const r = isRetrospective(x.date, state.permitDate) ? '소급확인' : '적용됨';
+          return `- ${x.title} [${r}]: 당시 ${getBaselineForPermit(x, state.permitDate)} / 현행 ${x.baselineCurrent}`;
+        }).join('\n');
+        const text = `${item.title} (${item.date}) - ${baseline.title}\n구간: ${bundle.era_label}\n${matrixLines}\n출처: ${state.bundleSource}`;
+        copyText(text, '전 설비 기준을 복사했습니다.');
       });
     }
 
